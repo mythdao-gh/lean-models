@@ -239,7 +239,7 @@ been committed).
 | mpmq / lean-evm | 4.33.0 | wants Crypto MAYO/SHAKE + generic lemmas; Yul types must be re-exported from powdr yul-semantics, never redefined | **blocked on yul-compiler v4.38 commit** (yul-evm-compiler @330923e pins 4.33.0 + mathlib + yul-semantics) |
 | mpmq / mayo-core, specs/mayo | 4.35.0 | as above | blocked on hax-lean supporting 4.38 |
 | mythos (MythosStep, proofs/lean) | 4.35.0 | asked; awaiting answers | pending |
-| attest (mythdao-gh/attest, via blobvernance) | **stays 4.35.0** | not a lakefile repo; harness-invoked `lean`/`leanexport`/`leanchecker` | **deliberately not bumped**: `leanexport` landed in core at 4.35.0, `checkerProgramId` is the leanchecker image id (bump changes `statementId` domain in `LeanProofRegistry`), `statementDigest` covers `leanVersion`, and the measured instruction counts are binary-specific |
+| attest (mythdao-gh/attest, via blobvernance) | **stays 4.35.0** | not a lakefile repo; harness-invoked `lean`/`leanexport`/`leanchecker` | **deliberately not bumped**: `leanexport` landed in core at 4.35.0, `checkerProgramId` is the leanchecker image id (bump changes `statementId` domain in `LeanProofRegistry`), `statementDigest` covers `leanVersion`, and the measured instruction counts are binary-specific. Recorded in `attest/PLAN-lean-zk.md` on branch `lean-zk-version-pin` (commit `2ef3496`): "Lean version pin — 4.35.0 (do not bump)", plus the in-VM rv64 emulation milestone-0 result (565,191,298 instrs module path / 28,663,460,674 export; 119.3× overhead; ~1.5 h vs ~76 h → the in-VM checker must read `.olean` directly) |
 
 Agreed ordering: lean-models is on 4.38 already; revold bumps the moment
 Clean tags 4.38; mpmq bumps after powdr yul-compiler has a 4.38 commit (then
