@@ -1,0 +1,31 @@
+{"synthetic": false,
+ "schemaVersion": "2025-09-10",
+ "outputs":
+ {"o": ["e9f4f183e87146ae.olean"],
+  "m": false,
+  "i": "177326c847ecbbf1.ilean",
+  "c": "82932741b6fca21f.c"},
+ "log":
+ [{"message":
+   ".> LEAN_PATH=/Users/grahamkelly/Code/lean-models/.lake/build/lib/lean /Users/grahamkelly/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean /Users/grahamkelly/Code/lean-models/LeanModels/Semantics/Circuit/Rev/Ops.lean -o /Users/grahamkelly/Code/lean-models/.lake/build/lib/lean/LeanModels/Semantics/Circuit/Rev/Ops.olean -i /Users/grahamkelly/Code/lean-models/.lake/build/lib/lean/LeanModels/Semantics/Circuit/Rev/Ops.ilean -c /Users/grahamkelly/Code/lean-models/.lake/build/ir/LeanModels/Semantics/Circuit/Rev/Ops.c --setup /Users/grahamkelly/Code/lean-models/.lake/build/ir/LeanModels/Semantics/Circuit/Rev/Ops.setup.json --json",
+   "level": "trace"}],
+ "inputs":
+ [["deps",
+   [["«lean-models»/LeanModels:extraDep",
+     [["@«lean-models»:extraDep", "00000000000006bb"]]],
+    ["imports", "00000000000006bb"]]],
+  ["libs",
+   [["import dynlibs", "00000000000006bb"],
+    ["package external libraries", "00000000000006bb"],
+    ["module dynlibs", "00000000000006bb"],
+    ["module plugins", "00000000000006bb"]]],
+  ["Lean 4.35.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+   "407ce514b71d5a10"],
+  ["/Users/grahamkelly/Code/lean-models/LeanModels/Semantics/Circuit/Rev/Ops.lean",
+   "cc86b71788f3ca0a"],
+  ["options", "00000000000006bb"],
+  ["isModule: false", "feefd2a0d3a1847e"],
+  ["Module.name: LeanModels.Semantics.Circuit.Rev.Ops", "ba8839125aed305b"],
+  ["Package.id?: (some lean-models)", "4bfe4f295efb5e64"],
+  ["Module.leanArgs: #[]", "00000000000006bb"]],
+ "depHash": "d3996c72b02fcbef"}
