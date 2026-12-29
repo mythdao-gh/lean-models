@@ -370,4 +370,89 @@ def derivedCertificate (d : Derived) {baseInputs headInputs : List Metric}
     base := (d.apply baseInputs).cost, head := (d.apply headInputs).cost,
     proof := d.apply_lt hpw hne }
 
+
+
+/-! ## Metrics as functions of data
+
+Some metrics are not a single number but a *function of data*: given input data
+`d` (an opcode, a branch, a workload entry), the metric returns a cost `f d`.
+A change is an improvement when
+
+* **dominance**: every output is the same or lower, `∀ d, f' d ≤ f d`; and
+* **nontrivial gain**: at least `N` distinct inputs get strictly lower,
+  `#{d | f' d < f d} ≥ N` (the gate rejects no-op or unrelated changes).
+
+`DataMetric` packages the two functions; `improves` is the property the gate
+checks, `improves_better_somewhere` extracts that at least one output drops,
+and `improves_dominates` extracts the pointwise dominance. Because the
+dominance is a `∀`, it cannot be satisfied by improving one data point while
+regressing another. -/
+
+/-- A cost function over data (opcodes, branches, workload entries). -/
+structure DataMetric (Data : Type) where
+  name : String
+  cost : Data → Cost
+
+/-- `f'` improves on `f` when it is pointwise no-worse *and* lowers at least
+one output. -/
+def DataImproves {Data : Type} (f f' : Data → Cost) : Prop :=
+  (∀ d, f' d ≤ f d) ∧ (∃ d, f' d < f d)
+
+/-- A quantitive improvement: pointwise no-worse on a finite domain, and at
+least `threshold` distinct inputs strictly lower. -/
+def DataImprovesBy {Data : Type} (domain : List Data) (f f' : Data → Cost)
+    (threshold : Nat) : Prop :=
+  (∀ d ∈ domain, f' d ≤ f d) ∧
+  threshold ≤ (domain.filter (fun d => decide (f' d < f d))).length
+
+theorem DataImprovesBy.dominates {Data : Type} {domain : List Data} {f f' : Data → Cost}
+    {threshold : Nat} (h : DataImprovesBy domain f f' threshold) :
+    ∀ d ∈ domain, f' d ≤ f d := h.1
+
+theorem DataImprovesBy.gain {Data : Type} {domain : List Data} {f f' : Data → Cost}
+    {threshold : Nat} (h : DataImprovesBy domain f f' threshold) :
+    threshold ≤ (domain.filter (fun d => decide (f' d < f d))).length := h.2
+
+/-- With positive threshold, a strict improvement at some input exists. -/
+theorem DataImprovesBy.exists_lt {Data : Type} {domain : List Data}
+    {f f' : Data → Cost} {threshold : Nat}
+    (hpos : 0 < threshold) (h : DataImprovesBy domain f f' threshold) :
+    ∃ d ∈ domain, f' d < f d := by
+  have hposlen : 0 < (domain.filter (fun d => decide (f' d < f d))).length :=
+    Nat.lt_of_lt_of_le hpos h.2
+  obtain ⟨d, hd⟩ := List.exists_mem_of_length_pos hposlen
+  have hmem := List.mem_filter.mp hd
+  exact ⟨d, hmem.1, of_decide_eq_true hmem.2⟩
+
+/-- The single-point form of an improvement. -/
+theorem DataImproves.dominates {Data : Type} {f f' : Data → Cost}
+    (h : DataImproves f f') : ∀ d, f' d ≤ f d := h.1
+
+theorem DataImproves.exists_lt {Data : Type} {f f' : Data → Cost}
+    (h : DataImproves f f') : ∃ d, f' d < f d := h.2
+
+/-- A certificate for a data-function metric: the two cost functions over the
+same domain, a dominance proof, and a lower-bound count of strictly improved
+outputs. -/
+structure DataCertificate (Data : Type) where
+  metric : String
+  domain : List Data
+  base : Data → Cost
+  head : Data → Cost
+  threshold : Nat
+  threshold_pos : 0 < threshold
+  improves : DataImprovesBy domain base head threshold
+
+theorem DataCertificate.dominates {Data : Type} (c : DataCertificate Data) :
+    ∀ d ∈ c.domain, c.head d ≤ c.base d := c.improves.1
+
+theorem DataCertificate.gain {Data : Type} (c : DataCertificate Data) :
+    c.threshold ≤ (c.domain.filter (fun d => decide (c.head d < c.base d))).length :=
+  c.improves.2
+
+/-- A data certificate yields at least one strictly improved output. -/
+theorem DataCertificate.exists_lt {Data : Type} (c : DataCertificate Data) :
+    ∃ d ∈ c.domain, c.head d < c.base d :=
+  DataImprovesBy.exists_lt c.threshold_pos c.improves
+
 end LeanModels.Automation.Metrics

@@ -36,5 +36,13 @@ gate \
     LeanModels.Automation.Metrics.weightedCost_le \
     LeanModels.Automation.Metrics.weightedCost_lt \
     LeanModels.Automation.Metrics.Certificate.improves \
+    LeanModels.Automation.Metrics.DataImprovesBy.dominates \
+    LeanModels.Automation.Metrics.DataImprovesBy.gain \
+    LeanModels.Automation.Metrics.DataImprovesBy.exists_lt \
+    LeanModels.Automation.Metrics.DataImproves.dominates \
+    LeanModels.Automation.Metrics.DataImproves.exists_lt \
+    LeanModels.Automation.Metrics.DataCertificate.dominates \
+    LeanModels.Automation.Metrics.DataCertificate.gain \
+    LeanModels.Automation.Metrics.DataCertificate.exists_lt \
   | lake env lean --stdin
 echo "lean-models gate: ok"

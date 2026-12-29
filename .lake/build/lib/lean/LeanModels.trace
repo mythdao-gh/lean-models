@@ -58,7 +58,7 @@
       ["LeanModels.Automation.Registry:importAllArts", "d4a4612f288ee59c"],
       ["LeanModels.Automation.Metrics transitive imports (legacy)",
        "00000000000006bb"],
-      ["LeanModels.Automation.Metrics:importAllArts", "e51c10b146edbbc7"]]]]],
+      ["LeanModels.Automation.Metrics:importAllArts", "3991d353eae3c1dd"]]]]],
   ["libs",
    [["import dynlibs", "00000000000006bb"],
     ["package external libraries", "00000000000006bb"],
@@ -72,4 +72,4 @@
   ["Module.name: LeanModels", "5fcb7c4d2b4e2009"],
   ["Package.id?: (some lean-models)", "4bfe4f295efb5e64"],
   ["Module.leanArgs: #[]", "00000000000006bb"]],
- "depHash": "50fc42c6af42b8ce"}
+ "depHash": "35c7b1f154ec69d3"}

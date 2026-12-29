@@ -90,6 +90,10 @@ say "scope ok ($changed)"
 # A dependent metric lists METRIC_DEPS (one command per dep: METRIC_CMD_<dep>)
 # and optional positive METRIC_WEIGHTS; its cost is the weighted sum, so a
 # strict decrease is proved from the decreases of its dependencies.
+# A data-function metric (METRIC_MODE=data) is a cost *per input*: both refs
+# must agree on the input domain, every output must be the same or lower, and
+# at least METRIC_THRESHOLD inputs must be strictly lower. It is checked by
+# scripts/data-metric-check.sh (a proven dominance + gain rule).
 
 raw_metric() { # raw_metric <ref> <dep-or-empty>
     ref=$1; dep=$2
@@ -112,6 +116,41 @@ raw_metric() { # raw_metric <ref> <dep-or-empty>
 }
 
 name=${METRIC_NAME:-cost}
+
+# run_metric_to <ref> <cmd> <outfile> : run the metric command in a throwaway
+# worktree of <ref> and keep its stdout in <outfile>.
+run_metric_to() { # run_metric_to <ref> <cmd> <outfile>
+    ref=$1; cmd=$2; outfile=$3
+    wt=$(mktemp -d "${TMPDIR:-/tmp}/pr-gate-wt.XXXXXX")
+    git worktree add --detach -q "$wt" "$ref" >/dev/null 2>&1
+    set +e
+    ( cd "$wt" && sh -c "$cmd" ) > "$outfile" 2>/dev/null
+    rc=$?
+    set -e
+    git worktree remove --force "$wt" >/dev/null 2>&1 || rm -rf "$wt"
+    [ "$rc" = 0 ] || fail "metric command failed on $ref: $cmd"
+}
+
+if [ "${METRIC_MODE:-}" = data ]; then
+    : "${METRIC_THRESHOLD:=1}"
+    case "$METRIC_THRESHOLD" in ''|*[!0-9]*) fail "bad METRIC_THRESHOLD '$METRIC_THRESHOLD'" ;; esac
+    [ "$METRIC_THRESHOLD" -gt 0 ] || fail "METRIC_THRESHOLD must be positive"
+    jb=$(mktemp "${TMPDIR:-/tmp}/data-metric-b.XXXXXX.json")
+    jh=$(mktemp "${TMPDIR:-/tmp}/data-metric-h.XXXXXX.json")
+    trap 'rm -f "$jb" "$jh"' EXIT
+    run_metric_to "$base" "$METRIC_CMD" "$jb"
+    run_metric_to "$head" "$METRIC_CMD" "$jh"
+    checker="$repo/scripts/data-metric-check.sh"
+    if [ ! -f "$checker" ]; then
+        # the checker lives beside pr-gate.sh in some repos
+        checker="$(cd "$(dirname "$0")/../.." && pwd)/scripts/data-metric-check.sh"
+    fi
+    [ -f "$checker" ] || fail "no data-metric-check.sh found"
+    sh "$checker" "$jb" "$jh" "$METRIC_THRESHOLD" || \
+        fail "data metric $name did not improve (all outputs same or lower with >= $METRIC_THRESHOLD strictly lower)"
+    echo "pr-gate: accept: $name (data metric: all outputs same or lower, >= $METRIC_THRESHOLD strictly lower)"
+    exit 0
+fi
 
 if [ -n "${METRIC_DEPS:-}" ]; then
     set -- $METRIC_DEPS

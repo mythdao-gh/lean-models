@@ -14,6 +14,7 @@ Metrics are proved quantities in `LeanModels.Automation.Metrics`
 | `gas` | sum of per-step costs of the execution trace (`gasOf`) | `traceCost_lt_of_pw` / `gasOf_lt_of_pw`: pointwise cheaper steps |
 | `cycles` | same trace-cost definition (`cyclesOf`) | `cyclesOf_lt_of_pw` |
 | dependent | a function of other metrics (`Derived`) | `Derived.apply_lt`: strictly better inputs ⇒ strictly better derived cost |
+| data function | a cost per input (`DataMetric`) | `DataImprovesBy`: all outputs same or lower, at least `threshold` strictly lower (`DataCertificate.exists_lt`) |
 
 A derived metric is certified: `Derived` has `monotone` and `strict` proof
 fields, so it cannot be built without its justification. `weighted [w₁, w₂, …]`
@@ -34,7 +35,19 @@ METRIC_DEPS="size gas"
 METRIC_WEIGHTS="16 1"
 METRIC_CMD_size="sh scripts/auto-merge-metric.sh"
 METRIC_CMD_gas="sh scripts/gas-report.sh"
+
+# data-function metric: cost per input; command prints
+# {"metric":"opcode-gas","entries":[{"input":"0x01","cost":3},...]}
+METRIC_MODE="data"
+METRIC_NAME="opcode-gas"
+METRIC_THRESHOLD="2"        # at least this many inputs must strictly drop
+METRIC_CMD="sh scripts/opcode-gas-json.sh"
 ```
+
+For a data-function metric the gate checks that both refs report the same
+input domain, every output is the same or lower, and at least
+`METRIC_THRESHOLD` distinct inputs are strictly lower. A regression at any
+input rejects the PR, and so does an improvement spread too thin.
 
 ## Rule
 

@@ -1,9 +1,9 @@
 {"synthetic": false,
  "schemaVersion": "2025-09-10",
  "outputs":
- {"o": ["9ff732f181221545.olean"],
+ {"o": ["e76197382e56a383.olean"],
   "m": false,
-  "i": "f43b47959b8d88c1.ilean",
+  "i": "064feeffb8848880.ilean",
   "c": "7cda06b2ba1a4481.c"},
  "log":
  [{"message":
@@ -22,10 +22,10 @@
   ["Lean 4.35.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
    "407ce514b71d5a10"],
   ["/Users/grahamkelly/Code/lean-models/LeanModels/Automation/Metrics.lean",
-   "a8e7442fea4202f4"],
+   "63ef7b12e8d18315"],
   ["options", "00000000000006bb"],
   ["isModule: false", "feefd2a0d3a1847e"],
   ["Module.name: LeanModels.Automation.Metrics", "f8088addaa325afd"],
   ["Package.id?: (some lean-models)", "4bfe4f295efb5e64"],
   ["Module.leanArgs: #[]", "00000000000006bb"]],
- "depHash": "2662cd5ad7d0c2c1"}
+ "depHash": "d1f2390a619338dd"}
