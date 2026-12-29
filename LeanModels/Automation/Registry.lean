@@ -37,6 +37,9 @@ def registry : List Entry :=
   , Entry.mk "sphincs" "crypto" "here" "stub"
   , Entry.mk "chacha20poly1305" "crypto" "here" "stub"
   , Entry.mk "secp256k1" "crypto" "here" "stub"
+  , Entry.mk "contract-spec" "contract" "here (DyLean-shaped, dylean pinned)" "partial"
+  , Entry.mk "reduction" "contract" "here" "partial"
+  , Entry.mk "random-oracle" "contract" "here" "partial"
   ]
 
 end LeanModels.Automation

@@ -1,0 +1,31 @@
+{"synthetic": false,
+ "schemaVersion": "2025-09-10",
+ "outputs":
+ {"o": ["473781a758f6286f.olean"],
+  "m": false,
+  "i": "d8049aa0593fbbeb.ilean",
+  "c": "0a2cfa7e1e0e8c21.c"},
+ "log":
+ [{"message":
+   ".> LEAN_PATH=/Users/grahamkelly/Code/lean-models/.lake/build/lib/lean /Users/grahamkelly/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean /Users/grahamkelly/Code/lean-models/LeanModels/Semantics/Contract/Spec.lean -o /Users/grahamkelly/Code/lean-models/.lake/build/lib/lean/LeanModels/Semantics/Contract/Spec.olean -i /Users/grahamkelly/Code/lean-models/.lake/build/lib/lean/LeanModels/Semantics/Contract/Spec.ilean -c /Users/grahamkelly/Code/lean-models/.lake/build/ir/LeanModels/Semantics/Contract/Spec.c --setup /Users/grahamkelly/Code/lean-models/.lake/build/ir/LeanModels/Semantics/Contract/Spec.setup.json --json",
+   "level": "trace"}],
+ "inputs":
+ [["deps",
+   [["«lean-models»/LeanModels:extraDep",
+     [["@«lean-models»:extraDep", "00000000000006bb"]]],
+    ["imports", "00000000000006bb"]]],
+  ["libs",
+   [["import dynlibs", "00000000000006bb"],
+    ["package external libraries", "00000000000006bb"],
+    ["module dynlibs", "00000000000006bb"],
+    ["module plugins", "00000000000006bb"]]],
+  ["Lean 4.35.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+   "407ce514b71d5a10"],
+  ["/Users/grahamkelly/Code/lean-models/LeanModels/Semantics/Contract/Spec.lean",
+   "2382aa9bf4260e1c"],
+  ["options", "00000000000006bb"],
+  ["isModule: false", "feefd2a0d3a1847e"],
+  ["Module.name: LeanModels.Semantics.Contract.Spec", "17c0ae6fad4d2cdc"],
+  ["Package.id?: (some lean-models)", "4bfe4f295efb5e64"],
+  ["Module.leanArgs: #[]", "00000000000006bb"]],
+ "depHash": "877224e5dad69554"}

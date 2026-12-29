@@ -14,6 +14,7 @@ LeanModels/
     Arch/{Evm,Yul,Thumb,RiscV,Wasm,Mbc1}   -- per-ISA models (pin external deps by rev)
     Circuit/{Clean,Rev}                     -- Clean FormalCircuit contracts; reversible binary circuits
     Crypto/                                 -- canonical primitive models shared across targets
+    Contract/                               -- contract specs (DyLean shape), reductions, random-oracle instantiation
     Common/                                 -- shared lemma library (byte folds, loops, array lemmas)
   Automation/
     gate/                                   -- the shared axiom gate (collectAxioms)

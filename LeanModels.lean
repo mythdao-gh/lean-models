@@ -10,5 +10,8 @@ import LeanModels.Semantics.Arch.Mbc1.Ops
 import LeanModels.Semantics.Circuit.Clean.Ops
 import LeanModels.Semantics.Circuit.Rev.Ops
 import LeanModels.Semantics.Crypto.Ops
+import LeanModels.Semantics.Contract.Spec
+import LeanModels.Semantics.Contract.Reduction
+import LeanModels.Semantics.Contract.RandomOracle
 import LeanModels.Automation.Registry
 import LeanModels.Automation.Metrics

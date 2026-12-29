@@ -1,0 +1,11 @@
+{"plugins": [],
+ "package": "lean-models",
+ "options": {},
+ "name": "LeanModels.Semantics.Contract.Reduction",
+ "isModule": false,
+ "importArts":
+ {"LeanModels.Semantics.Crypto.Ops":
+  [["/Users/grahamkelly/Code/lean-models/.lake/build/lib/lean/LeanModels/Semantics/Crypto/Ops.olean"]],
+  "LeanModels.Semantics.Contract.Spec":
+  [["/Users/grahamkelly/Code/lean-models/.lake/build/lib/lean/LeanModels/Semantics/Contract/Spec.olean"]]},
+ "dynlibs": []}

@@ -1,0 +1,7 @@
+{"plugins": [],
+ "package": "lean-models",
+ "options": {},
+ "name": "LeanModels.Semantics.Contract.RandomOracle",
+ "isModule": false,
+ "importArts": {},
+ "dynlibs": []}

@@ -44,5 +44,15 @@ gate \
     LeanModels.Automation.Metrics.DataCertificate.dominates \
     LeanModels.Automation.Metrics.DataCertificate.gain \
     LeanModels.Automation.Metrics.DataCertificate.exists_lt \
+    LeanModels.Contract.Implements.mono \
+    LeanModels.Contract.Implements.inter \
+    LeanModels.Contract.StepSpec.Respects.step_post \
+    LeanModels.Contract.Reduction.grounded_trans \
+    LeanModels.Contract.Reduction.obligations_compose_subset \
+    LeanModels.Contract.Reduction.no_assumed_grounded \
+    LeanModels.Contract.SecureExceptFor.ideal \
+    LeanModels.Contract.SecureExceptFor.program \
+    LeanModels.Contract.SecureExceptFor.exact_secure \
+    LeanModels.Contract.SharedOracle.close_gap \
   | lake env lean --stdin
 echo "lean-models gate: ok"
