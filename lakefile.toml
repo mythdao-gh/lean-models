@@ -26,12 +26,9 @@ name = "LeanModels"
 # git = "https://github.com/riscv/sail-riscv.git"
 # rev = "06ee55efcf91e21cd74b0ee48f22d85bb35f037b"
 
-# DyLean (symbolic protocol/contract analysis) is pinned by rev for contract
-# specs written in its vocabulary. It currently targets Lean 4.38.0-rc2, so it
-# is not imported by the core library yet; the Contract modules below carry the
-# same trace/Hoare-triple shape at v4.35.0.
-#
-# [[require]]
-# name = "dylean"
-# git = "https://github.com/BobDyLean/dylean.git"
-# rev = "14b8969c23a770b6b2f2c4a7f5313b21a7a3c111"
+# DyLean (symbolic protocol/contract analysis). It targets Lean 4.38.0-rc2, the
+# toolchain this package now uses, so the contract layer can build on it.
+[[require]]
+name = "dylean"
+git = "https://github.com/BobDyLean/dylean.git"
+rev = "14b8969c23a770b6b2f2c4a7f5313b21a7a3c111"

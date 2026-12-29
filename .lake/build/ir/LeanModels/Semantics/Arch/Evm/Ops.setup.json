@@ -1,7 +1,0 @@
-{"plugins": [],
- "package": "lean-models",
- "options": {},
- "name": "LeanModels.Semantics.Arch.Evm.Ops",
- "isModule": false,
- "importArts": {},
- "dynlibs": []}

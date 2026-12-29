@@ -56,5 +56,8 @@ gate \
     LeanModels.Contract.SecureExceptFor.program \
     LeanModels.Contract.SecureExceptFor.exact_secure \
     LeanModels.Contract.SharedOracle.close_gap \
+    LeanModels.Contract.DyLean.toDyTrace_length \
+    LeanModels.Contract.DyLean.toDyTrace_snoc \
+    LeanModels.Contract.DyLean.toDyTrace_inj \
   | lake env lean --stdin
 echo "lean-models gate: ok"

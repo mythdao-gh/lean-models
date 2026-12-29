@@ -13,5 +13,6 @@ import LeanModels.Semantics.Crypto.Ops
 import LeanModels.Semantics.Contract.Spec
 import LeanModels.Semantics.Contract.Reduction
 import LeanModels.Semantics.Contract.RandomOracle
+import LeanModels.Semantics.Contract.DyLeanBridge
 import LeanModels.Automation.Registry
 import LeanModels.Automation.Metrics
