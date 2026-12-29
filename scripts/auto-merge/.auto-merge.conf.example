@@ -1,0 +1,16 @@
+# Per-repo configuration for scripts/auto-merge/pr-gate.sh
+# Copy to <repo>/.auto-merge.conf and adjust.
+
+# Files that count as proofs.
+PROOF_GLOB="crates/*/proofs/lean/*/EvmRef/Verification/*.lean crates/*/proofs/lean/*/EvmRef/Verification/*/*.lean"
+
+# Files that count as the optimization target (firmware assembly, reference
+# implementation, gas tables, ...).
+TARGET_GLOB="crates/evm-fw/asm/*.S crates/evm-ref/src/*.rs"
+
+# Command run in a clean worktree of a ref; must print a single integer on the
+# last stdout line (size in bytes, cycles, gas, ...).
+METRIC_CMD="cargo build --release -p evm-fw --target thumbv6m-none-eabi >/dev/null 2>&1 && stat -f%z target/thumbv6m-none-eabi/release/evm-fw"
+
+# 1 = smaller is better (size), 0 = larger is better (throughput).
+METRIC_LOWER_IS_BETTER=1

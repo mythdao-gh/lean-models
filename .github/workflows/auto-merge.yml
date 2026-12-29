@@ -1,0 +1,30 @@
+name: auto-merge-optimizations
+
+# Runs the proof-only optimization gate on PRs labelled "auto-merge".
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  gate:
+    if: contains(github.event.pull_request.labels.*.name, 'auto-merge')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Gate
+        run: |
+          git fetch origin ${{ github.event.pull_request.head.ref }}:${{ github.event.pull_request.head.sha }}
+          sh scripts/auto-merge/pr-gate.sh --explain \
+            origin/${{ github.event.pull_request.base.ref }} \
+            ${{ github.event.pull_request.head.sha }}
+      - name: Approve and merge
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: sh scripts/auto-merge/auto-merge.sh --apply --label auto-merge
