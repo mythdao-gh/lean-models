@@ -247,3 +247,26 @@ hax-lean for mayo-core/specs); attest stays 4.35.0. Disk caveat raised with
 mpmq: a second full mathlib rebuild (~8 GB) does not fit at ~5 GiB free, so
 one of `~/.cache/mayo-core-lake` (8.3G) / `mayo-evm-lake` (8.1G) / `uv` (4.0G) /
 `mathlib` (3.0G) needs clearing before a bump build.
+
+## 7. Running dependencies on 4.38 without upstream support (2026-12-29)
+
+Patches live in `patches/` (see `patches/README.md`). Tested at v4.38.0-rc2:
+
+- **mathlib4**: official `v4.38.0-rc2` tag with a prebuilt olean cache
+  (`lake exe cache get`, 9229 files) — no patch needed.
+- **guillotine-mini / EvmSpec** (pico-evm's EVM model): builds on 4.38, 23
+  jobs, with `patches/guillotine-mini-4.38.patch` — a mechanical docstring
+  update of 11 `#guard_msgs` axiom lists that gain `Classical.choice` under
+  4.38. No proof changes.
+- **DyLean**: officially on 4.38.0-rc2 (215 jobs).
+- **Clean**: newest tag `v4.35.0-patch1`; pins CompElliptic @68211e (no 4.38);
+  `fixedToolchain := true` so its 4.35 release archive cannot be used by a 4.38
+  consumer. Not yet attempted (needs a disk-heavy build).
+- **aeneas**: pins mathlib v4.36.0 (master 4.31, bump-lean 4.33.0-rc2, newest
+  nightly 4.36.0).
+- **hax-lean**: v0.3.48 / main on v4.36.0, pins aeneas @cfd79c8.
+- **yul-compiler**: HEAD 330923e on 4.33.0, no bump branch.
+
+Chain consequence (correction from mythos): hax-lean is **load-bearing** for
+aeneas-based repos via its `CoreModels` (6 files `import CoreModels`; `core.*`
+types) — hax cannot be dropped, so the chain is Clean → aeneas → hax-lean → disk.
