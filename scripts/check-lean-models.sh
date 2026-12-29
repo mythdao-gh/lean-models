@@ -21,6 +21,8 @@ gate \
     LeanModels.Common.beVal_append \
     LeanModels.Common.beVal_eq_value_reverse \
     LeanModels.Common.beValFrom_lt \
+    LeanModels.Common.foldl_shift_map \
+    LeanModels.Common.foldl_zeros_map \
     LeanModels.Common.foldl_range_congr \
     LeanModels.Common.foldl_range_split \
     LeanModels.Common.list_set_of_ge \

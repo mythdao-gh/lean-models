@@ -133,4 +133,40 @@ theorem beValFrom_lt (f : Nat → Nat) (hf : ∀ i, f i < 256) (n : Nat) :
       rw [Nat.sub_mul, Nat.one_mul]
     omega
 
+
+/-! ## Generalized folds (any byte carrier with a `Nat` view)
+
+Extractions usually carry bytes in their own wrapper type (`U8` with `.val`).
+These forms are the same proofs parameterized by the view, so a host repo can
+apply them without re-deriving the induction. -/
+
+theorem foldl_shift_map {α : Type} (f : α → Nat) (l : List α) (x : Nat) :
+    List.foldl (fun acc a => acc * 256 + f a) x l =
+      x * 256 ^ l.length + List.foldl (fun acc a => acc * 256 + f a) 0 l := by
+  induction l generalizing x with
+  | nil => simp
+  | cons a rest ih =>
+    rw [List.foldl_cons, ih (x * 256 + f a)]
+    have hrest := ih (f a)
+    have hstep : List.foldl (fun acc a => acc * 256 + f a) 0 (a :: rest) =
+        List.foldl (fun acc a => acc * 256 + f a) (f a) rest := by
+      rw [List.foldl_cons]
+      have hz : (0 * 256 + f a) = f a := by omega
+      rw [hz]
+    rw [hstep, hrest, List.length_cons, Nat.pow_succ']
+    have harith : (x * 256 + f a) * 256 ^ rest.length =
+        x * (256 * 256 ^ rest.length) + f a * 256 ^ rest.length :=
+      Nat.add_mul (x * 256) (f a) (256 ^ rest.length) |>.trans
+        (by rw [Nat.mul_assoc])
+    omega
+
+theorem foldl_zeros_map {α : Type} (f : α → Nat) (z : α) (hf : f z = 0) (k : Nat) :
+    List.foldl (fun acc a => acc * 256 + f a) 0 (List.replicate k z) = 0 := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [List.replicate_succ, List.foldl_cons]
+    have hz : (0 * 256 + f z) = 0 := by omega
+    rw [hz, ih]
+
 end LeanModels.Common
