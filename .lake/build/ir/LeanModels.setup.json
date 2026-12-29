@@ -29,5 +29,7 @@
   "LeanModels.Semantics.Arch.Evm.Ops":
   [["/Users/grahamkelly/Code/lean-models/.lake/build/lib/lean/LeanModels/Semantics/Arch/Evm/Ops.olean"]],
   "LeanModels.Automation.Registry":
-  [["/Users/grahamkelly/Code/lean-models/.lake/build/lib/lean/LeanModels/Automation/Registry.olean"]]},
+  [["/Users/grahamkelly/Code/lean-models/.lake/build/lib/lean/LeanModels/Automation/Registry.olean"]],
+  "LeanModels.Automation.Metrics":
+  [["/Users/grahamkelly/Code/lean-models/.lake/build/lib/lean/LeanModels/Automation/Metrics.olean"]]},
  "dynlibs": []}

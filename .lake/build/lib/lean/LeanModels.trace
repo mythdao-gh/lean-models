@@ -1,10 +1,10 @@
 {"synthetic": false,
  "schemaVersion": "2025-09-10",
  "outputs":
- {"o": ["3fa5cb527d546e2e.olean"],
+ {"o": ["45f80da3681171c8.olean"],
   "m": false,
-  "i": "02d661a4ea2a5c65.ilean",
-  "c": "54b40f64fd4de75d.c"},
+  "i": "da2880de62ab1f57.ilean",
+  "c": "f3b24308d63b1dc6.c"},
  "log":
  [{"message":
    ".> LEAN_PATH=/Users/grahamkelly/Code/lean-models/.lake/build/lib/lean /Users/grahamkelly/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean /Users/grahamkelly/Code/lean-models/LeanModels.lean -o /Users/grahamkelly/Code/lean-models/.lake/build/lib/lean/LeanModels.olean -i /Users/grahamkelly/Code/lean-models/.lake/build/lib/lean/LeanModels.ilean -c /Users/grahamkelly/Code/lean-models/.lake/build/ir/LeanModels.c --setup /Users/grahamkelly/Code/lean-models/.lake/build/ir/LeanModels.setup.json --json",
@@ -55,7 +55,10 @@
       ["LeanModels.Semantics.Crypto.Ops:importAllArts", "4fb61e6cc9cc9758"],
       ["LeanModels.Automation.Registry transitive imports (legacy)",
        "00000000000006bb"],
-      ["LeanModels.Automation.Registry:importAllArts", "d4a4612f288ee59c"]]]]],
+      ["LeanModels.Automation.Registry:importAllArts", "d4a4612f288ee59c"],
+      ["LeanModels.Automation.Metrics transitive imports (legacy)",
+       "00000000000006bb"],
+      ["LeanModels.Automation.Metrics:importAllArts", "e51c10b146edbbc7"]]]]],
   ["libs",
    [["import dynlibs", "00000000000006bb"],
     ["package external libraries", "00000000000006bb"],
@@ -63,10 +66,10 @@
     ["module plugins", "00000000000006bb"]]],
   ["Lean 4.35.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
    "407ce514b71d5a10"],
-  ["/Users/grahamkelly/Code/lean-models/LeanModels.lean", "784a313fdece02e1"],
+  ["/Users/grahamkelly/Code/lean-models/LeanModels.lean", "9bc7302066601b4a"],
   ["options", "00000000000006bb"],
   ["isModule: false", "feefd2a0d3a1847e"],
   ["Module.name: LeanModels", "5fcb7c4d2b4e2009"],
   ["Package.id?: (some lean-models)", "4bfe4f295efb5e64"],
   ["Module.leanArgs: #[]", "00000000000006bb"]],
- "depHash": "c362fa54c205d763"}
+ "depHash": "50fc42c6af42b8ce"}

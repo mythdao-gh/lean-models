@@ -25,5 +25,16 @@ gate \
     LeanModels.Common.foldl_range_split \
     LeanModels.Common.list_set_of_ge \
     LeanModels.Common.list_set_set_comm \
+    LeanModels.Automation.Metrics.byteSize_better_iff \
+    LeanModels.Automation.Metrics.traceCost_le_of_pw \
+    LeanModels.Automation.Metrics.traceCost_lt_of_pw \
+    LeanModels.Automation.Metrics.traceCost_append \
+    LeanModels.Automation.Metrics.gasOf_lt_of_pw \
+    LeanModels.Automation.Metrics.cyclesOf_lt_of_pw \
+    LeanModels.Automation.Metrics.Derived.apply_le \
+    LeanModels.Automation.Metrics.Derived.apply_lt \
+    LeanModels.Automation.Metrics.weightedCost_le \
+    LeanModels.Automation.Metrics.weightedCost_lt \
+    LeanModels.Automation.Metrics.Certificate.improves \
   | lake env lean --stdin
 echo "lean-models gate: ok"

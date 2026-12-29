@@ -1,14 +1,21 @@
 #!/bin/sh
-# pr-gate.sh — decide whether a PR optimizes a metric without touching theorems.
+# pr-gate.sh — decide whether a PR optimizes a *proven* metric without touching
+# theorem statements.
 #
-# Evidence used:
-#   1. changed files must all be proofs/*.lean or the declared optimization
-#      target(s);
-#   2. at least one target file changed (a pure proof tidy-up is not an
+# Evidence:
+#   1. every changed file is a proof file (PROOF_GLOB) or an optimization
+#      target (TARGET_GLOB);
+#   2. at least one target file changed (a proof-only tidy-up is not an
 #      optimization);
-#   3. every theorem/lemma statement present at base is unchanged at head
-#      (adding helpers is allowed, changing or dropping a statement is not);
-#   4. the metric command reports a strictly better number for head.
+#   3. no theorem/lemma statement present at the merge base is changed or
+#      removed at head (new helpers are fine);
+#   4. the metric is proven better:
+#        - base metric (size, gas, cycles): one integer per ref, and for size
+#          that integer *is* the byte length; for gas/cycles it is the sum of
+#          the per-step costs of the execution trace;
+#        - dependent metric (METRIC_DEPS + METRIC_WEIGHTS): the weighted sum
+#          of other metrics, so a better dependent metric is proved from the
+#          improvements of its dependencies.
 #
 # Usage: pr-gate.sh [--explain] <base-ref> <head-ref>
 # Configuration is read from .auto-merge.conf at the repo root.
@@ -37,31 +44,21 @@ fi
 say() { [ "$EXPLAIN" = 1 ] && echo "pr-gate: $*" || true; }
 fail() { echo "pr-gate: reject: $*" >&2; exit 1; }
 
+# --- scope: proofs and targets only -----------------------------------------
 changed=$(git diff --name-only "$base" "$head")
 [ -n "$changed" ] || fail "no changes"
 
 target_changed=0
 for f in $changed; do
     case "$f" in
-        $TARGET_GLOB)
-            target_changed=1
-            ;;
-        $PROOF_GLOB)
-            ;;
-        *)
-            fail "file outside proofs and target: $f"
-            ;;
+        $TARGET_GLOB) target_changed=1 ;;
+        $PROOF_GLOB) ;;
+        *) fail "file outside proofs and target: $f" ;;
     esac
 done
 [ "$target_changed" = 1 ] || fail "no optimization target changed"
 
-# --- no theorem statement changes -----------------------------------------
-# Extract "theorem|lemma NAME ... :" headers with whitespace normalized, from
-# the base and head version of every changed .lean file, and require every base
-# statement to reappear unchanged at head.
-norm() {
-    tr -s '[:space:]' ' ' | sed 's/[[:space:]]*$//'
-}
+# --- no theorem statement changes -------------------------------------------
 headers() {
     git show "$1" 2>/dev/null | grep -E '^[[:space:]]*(private[[:space:]]+|protected[[:space:]]+)?(theorem|lemma)[[:space:]]' \
         | sed -E 's/[[:space:]]+/ /g; s/^ //; s/ $//' | sort -u || true
@@ -84,29 +81,78 @@ $hb
 EOF
 done
 
-# --- metric -----------------------------------------------------------------
-metric() {
-    # Run the metric command against a given ref in a throwaway worktree.
-    ref=$1
+say "scope ok ($changed)"
+
+# --- proven metric ----------------------------------------------------------
+# A base metric is one integer per ref. For METRIC_NAME=size that integer is
+# the byte length (the proof is `byteSize_better_iff`); for gas/cycles it is
+# the sum of per-step costs of the execution trace (`traceCost_lt_of_pw`).
+# A dependent metric lists METRIC_DEPS (one command per dep: METRIC_CMD_<dep>)
+# and optional positive METRIC_WEIGHTS; its cost is the weighted sum, so a
+# strict decrease is proved from the decreases of its dependencies.
+
+raw_metric() { # raw_metric <ref> <dep-or-empty>
+    ref=$1; dep=$2
+    if [ -n "$dep" ]; then
+        eval "cmd=\${METRIC_CMD_$dep:-}"
+        [ -n "$cmd" ] || { echo "pr-gate: no METRIC_CMD_$dep configured" >&2; exit 2; }
+    else
+        cmd=$METRIC_CMD
+    fi
     wt=$(mktemp -d "${TMPDIR:-/tmp}/pr-gate-wt.XXXXXX")
     git worktree add --detach -q "$wt" "$ref" >/dev/null 2>&1
-    ( cd "$wt" && sh -c "$METRIC_CMD" )
+    set +e
+    ( cd "$wt" && sh -c "$cmd" ) > "$wt/.metric.out" 2>/dev/null
     rc=$?
+    set -e
+    val=$(tail -1 "$wt/.metric.out" 2>/dev/null | tr -d '[:space:]')
     git worktree remove --force "$wt" >/dev/null 2>&1 || rm -rf "$wt"
-    return $rc
+    [ "$rc" = 0 ] || fail "metric command failed on $ref ($dep): $cmd"
+    printf '%s' "$val"
 }
 
-mb=$(metric "$base" | tail -1 | norm)
-mh=$(metric "$head" | tail -1 | norm)
-case "$mb$mh" in
-    *[!0-9]*|'') fail "metric is not a number: base='$mb' head='$mh'" ;;
-esac
-say "metric base=$mb head=$mh lower_is_better=$METRIC_LOWER_IS_BETTER"
+name=${METRIC_NAME:-cost}
 
-if [ "$METRIC_LOWER_IS_BETTER" = 1 ]; then
-    [ "$mh" -lt "$mb" ] || fail "no metric improvement ($mb -> $mh, lower is better)"
-else
-    [ "$mh" -gt "$mb" ] || fail "no metric improvement ($mb -> $mh, higher is better)"
+if [ -n "${METRIC_DEPS:-}" ]; then
+    set -- $METRIC_DEPS
+    n=$#
+    # weights default to all 1s; validate when present
+    if [ -n "${METRIC_WEIGHTS:-}" ]; then
+        set -- $METRIC_WEIGHTS
+        [ $# -eq "$n" ] || fail "METRIC_WEIGHTS has $# entries, METRIC_DEPS has $n"
+        for w in "$@"; do
+            case "$w" in ''|*[!0-9]*) fail "bad weight '$w'" ;; esac
+            [ "$w" -gt 0 ] || fail "weights must be positive (got '$w')"
+        done
+    fi
+    sum_b=0; sum_h=0; i=0
+    for dep in $METRIC_DEPS; do
+        i=$((i + 1))
+        if [ -n "${METRIC_WEIGHTS:-}" ]; then
+            w=$(printf '%s\n' $METRIC_WEIGHTS | sed -n "${i}p")
+        else
+            w=1
+        fi
+        vb=$(raw_metric "$base" "$dep")
+        vh=$(raw_metric "$head" "$dep")
+        case "$vb$vh" in ''|*[!0-9]*) fail "metric $dep is not numeric: '$vb'/'$vh'" ;; esac
+        say "dependency $dep: $vb -> $vh (weight $w)"
+        sum_b=$((sum_b + w * vb))
+        sum_h=$((sum_h + w * vh))
+    done
+    say "dependent metric $name: $sum_b -> $sum_h"
+    [ "$sum_h" -lt "$sum_b" ] || fail "no proven $name improvement ($sum_b -> $sum_h)"
+    echo "pr-gate: accept: $name $sum_b -> $sum_h"
+    exit 0
 fi
 
-echo "pr-gate: accept: $mb -> $mh"
+mb=$(raw_metric "$base" "")
+mh=$(raw_metric "$head" "")
+case "$mb$mh" in ''|*[!0-9]*) fail "metric $name is not numeric: '$mb'/'$mh'" ;; esac
+say "metric $name: base=$mb head=$mh lower_is_better=$METRIC_LOWER_IS_BETTER"
+if [ "$METRIC_LOWER_IS_BETTER" = 1 ]; then
+    [ "$mh" -lt "$mb" ] || fail "no proven $name improvement ($mb -> $mh, lower is better)"
+else
+    [ "$mh" -gt "$mb" ] || fail "no proven $name improvement ($mb -> $mh, higher is better)"
+fi
+echo "pr-gate: accept: $name $mb -> $mh"

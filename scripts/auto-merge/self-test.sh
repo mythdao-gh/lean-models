@@ -62,4 +62,49 @@ expect_accept good
 expect_reject changed
 expect_reject outside
 expect_reject worse
+
+# 5. dependent metric: weighted sum of two base metrics.
+git checkout -q -B dep "$base"
+printf '20\n' > target/size.txt
+printf '100\n' > target/gas.txt
+git add -A && git commit -qm dep-base
+base_dep=$(git rev-parse HEAD)
+printf '10\n' > target/size.txt
+printf '50\n' > target/gas.txt
+git add -A && git commit -qm dep-head
+dep_head=$(git rev-parse HEAD)
+git checkout -q main
+cat > .auto-merge.conf <<'EOF'
+PROOF_GLOB="proofs/*.lean"
+TARGET_GLOB="target/*.txt"
+METRIC_CMD="wc -c < target/size.txt | tr -d ' '"
+METRIC_DEPS="size gas"
+METRIC_WEIGHTS="16 1"
+METRIC_NAME="onchain"
+METRIC_CMD_size="wc -c < target/size.txt | tr -d ' '"
+METRIC_CMD_gas="tr -d ' ' < target/gas.txt"
+EOF
+
+if "$here/pr-gate.sh" --explain "$base_dep" "$dep_head" >/dev/null; then :; else
+    echo "FAIL: expected accept for dependent metric" >&2; exit 1; fi
+
+# dependent metric that does not improve (size down, gas up, weighted worse)
+git checkout -q -B depbad "$base_dep"
+printf '19\n' > target/size.txt
+printf '200\n' > target/gas.txt
+git add -A && git commit -qm dep-bad
+git checkout -q main
+cat > .auto-merge.conf <<'EOF'
+PROOF_GLOB="proofs/*.lean"
+TARGET_GLOB="target/*.txt"
+METRIC_CMD="wc -c < target/size.txt | tr -d ' '"
+METRIC_DEPS="size gas"
+METRIC_WEIGHTS="16 1"
+METRIC_NAME="onchain"
+METRIC_CMD_size="wc -c < target/size.txt | tr -d ' '"
+METRIC_CMD_gas="tr -d ' ' < target/gas.txt"
+EOF
+if "$here/pr-gate.sh" "$base_dep" depbad >/dev/null 2>&1; then
+    echo "FAIL: expected reject for non-improving dependent metric" >&2; exit 1; fi
+
 echo "self-test: ok"
