@@ -1,0 +1,76 @@
+{
+  "isa": "wasm",
+  "model": "LeanModels.Semantics.Arch.Wasm",
+  "toolchain": "leanprover/lean4:v4.38.0-rc2",
+  "seeded_from": "revold lean/Revold (Wasm L0 + SMIR L1)",
+  "scope": "L0 subset: i32/i64 integer ops (wrapping arithmetic, trapping div/rem), locals, block/loop/if with br/brIf/brTable/return, direct and indirect calls, one linear memory with 4-byte loads/stores. No floats, no SIMD.",
+  "layers": {
+    "Wasm": ["Values", "Instr", "Module", "State", "Exec"],
+    "Smir": ["Types", "Exec", "Run", "Relocate", "FromWasm"]
+  },
+  "vectors": [
+    {
+      "name": "const-9",
+      "code": "i32.const 9",
+      "expect": { "stack": ["i32 9"], "agrees": "L0 evalSeq == SMIR execFunc (transFunc)" },
+      "where": "LeanModels.Arch.Wasm.Conformance (#guard agrees)"
+    },
+    {
+      "name": "untaken-then-no-leak",
+      "code": "i32.const 0; if (i32.const 17; return) else (); i32.const 9",
+      "expect": { "stack": ["i32 9"] },
+      "where": "LeanModels.Arch.Wasm.Conformance (#guard agrees)"
+    },
+    {
+      "name": "br-1-exits-outer-block",
+      "code": "block { block { br 1 }; return }; i32.const 9",
+      "expect": { "stack": ["i32 9"] },
+      "where": "LeanModels.Arch.Wasm.Conformance (#guard agrees)"
+    },
+    {
+      "name": "brTable-in-range",
+      "code": "block { block { i32.const 0; br_table [0] 1 }; i32.const 9; return }",
+      "expect": { "stack": ["i32 9"] },
+      "where": "LeanModels.Arch.Wasm.Conformance (#guard agrees)"
+    },
+    {
+      "name": "brTable-out-of-range-falls-to-default",
+      "code": "block { block { i32.const 8; br_table [0] 1 }; return }; i32.const 9",
+      "expect": { "stack": ["i32 9"] },
+      "where": "LeanModels.Arch.Wasm.Conformance (#guard agrees)"
+    }
+  ],
+  "gated_theorems": [
+    "LeanModels.Arch.Wasm.evalSeq_linear",
+    "LeanModels.Arch.Wasm.evalSeq_nil",
+    "LeanModels.Arch.Wasm.evalSeq_empty_block",
+    "LeanModels.Arch.Wasm.Module.instantiate_indices",
+    "LeanModels.Arch.Wasm.Smir.FromWasm.mergeStacks_agree",
+    "LeanModels.Arch.Wasm.Smir.FromWasm.mergeStacks_member",
+    "LeanModels.Arch.Wasm.Smir.FromWasm.tableTarget_spec",
+    "LeanModels.Arch.Wasm.Smir.FromWasm.lowerTable_select",
+    "LeanModels.Arch.Wasm.Smir.FromWasm.goSeq_linear",
+    "LeanModels.Arch.Wasm.Smir.FromWasm.goSeq_nil",
+    "LeanModels.Arch.Wasm.Smir.FromWasm.goSeq_zero",
+    "LeanModels.Arch.Wasm.Smir.FromWasm.goSeq_brTable_cases",
+    "LeanModels.Arch.Wasm.Smir.FromWasm.goInstr_allocation",
+    "LeanModels.Arch.Wasm.Smir.FromWasm.goInstr_isolate",
+    "LeanModels.Arch.Wasm.Smir.FromWasm.goSeq_allocation",
+    "LeanModels.Arch.Wasm.Smir.FromWasm.goSeq_blockAllocation",
+    "LeanModels.Arch.Wasm.Smir.FromWasm.fallthrough_eq",
+    "LeanModels.Arch.Wasm.Smir.FromWasm.goSeq_stackAllocation",
+    "LeanModels.Arch.Wasm.Smir.FromWasm.assemble_lookup",
+    "LeanModels.Arch.Wasm.Smir.FromWasm.transFunc_layout",
+    "LeanModels.Arch.Wasm.Smir.FromWasm.transFunc_signature",
+    "LeanModels.Arch.Wasm.Smir.FromWasm.transFunc_refused",
+    "LeanModels.Arch.Wasm.Smir.FromWasm.transFunc_one_block",
+    "LeanModels.Arch.Wasm.Smir.FromWasm.transFunc_empty_block",
+    "LeanModels.Arch.Wasm.Smir.FromWasm.transModule_lookup",
+    "LeanModels.Arch.Wasm.Smir.FromWasm.transModule_size"
+  ],
+  "known_gaps": [
+    "The L0→SMIR translation (`transModule`) is structure-preserving and proven for the allocation/layout invariants; a full whole-program semantic simulation (transModule + SMIR execFunc agrees with L0 evalSeq for every program) is NOT yet proven — the #guard vectors check a handful of programs only.",
+    "Calls: `transFunc`/`transModule` cover the L0 subset, but the call spine's semantic agreement is in revold's Theorems layer, not yet moved here.",
+    "Memory: single memory, 4-byte little-endian i32 load/store only; no 64-bit or sub-word access."
+  ]
+}

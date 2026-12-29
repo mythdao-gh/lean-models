@@ -235,7 +235,7 @@ been committed).
 |---|---|---|---|
 | pico-evm / evm-ref | 4.35.0 | pinned (`ca9914d`) + shared byte lemmas in use | pending coordinated bump |
 | lean-models | **4.38.0-rc2** | — (is the repo) | done |
-| revold | 4.35.0 | will pin once `Arch/Wasm` has real content; offers to seed `Arch/Wasm` + `Smir` | **blocked on Clean 4.38 tag** (Clean's newest is v4.35.0; all its deps are inherited from Clean) |
+| revold | 4.35.0 | `Arch/Wasm` seeded from revold (Wasm L0 + SMIR L1, 10 modules, 26 gated theorems + 5 `#guard` vectors); revold to pin once it bumps | **blocked on Clean 4.38 tag** (Clean's newest is v4.35.0; all its deps are inherited from Clean) |
 | mpmq / lean-evm | 4.33.0 | wants Crypto MAYO/SHAKE + generic lemmas; Yul types must be re-exported from powdr yul-semantics, never redefined | **blocked on yul-compiler v4.38 commit** (yul-evm-compiler @330923e pins 4.33.0 + mathlib + yul-semantics) |
 | mpmq / mayo-core, specs/mayo | 4.35.0 | as above | blocked on hax-lean supporting 4.38 |
 | mythos (MythosStep, proofs/lean) | 4.35.0 | asked; awaiting answers | pending |

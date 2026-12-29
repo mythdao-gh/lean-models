@@ -25,7 +25,7 @@ def registry : List Entry :=
   , Entry.mk "yul" "arch" "yul-compiler (pinned)" "stub"
   , Entry.mk "thumb" "arch" "here" "stub"
   , Entry.mk "riscv" "arch" "sail-riscv (pinned)" "stub"
-  , Entry.mk "wasm" "arch" "here (from revold)" "stub"
+  , Entry.mk "wasm" "arch" "here (seeded from revold: Wasm L0 + SMIR L1)" "partial"
   , Entry.mk "mbc1" "arch" "here (from mythos)" "stub"
   , Entry.mk "clean" "circuit" "here" "stub"
   , Entry.mk "rev" "circuit" "here" "stub"

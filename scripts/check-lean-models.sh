@@ -59,5 +59,31 @@ gate \
     LeanModels.Contract.DyLean.toDyTrace_length \
     LeanModels.Contract.DyLean.toDyTrace_snoc \
     LeanModels.Contract.DyLean.toDyTrace_inj \
+    LeanModels.Arch.Wasm.evalSeq_linear \
+    LeanModels.Arch.Wasm.evalSeq_nil \
+    LeanModels.Arch.Wasm.evalSeq_empty_block \
+    LeanModels.Arch.Wasm.Module.instantiate_indices \
+    LeanModels.Arch.Wasm.Smir.FromWasm.mergeStacks_agree \
+    LeanModels.Arch.Wasm.Smir.FromWasm.mergeStacks_member \
+    LeanModels.Arch.Wasm.Smir.FromWasm.tableTarget_spec \
+    LeanModels.Arch.Wasm.Smir.FromWasm.lowerTable_select \
+    LeanModels.Arch.Wasm.Smir.FromWasm.goSeq_linear \
+    LeanModels.Arch.Wasm.Smir.FromWasm.goSeq_nil \
+    LeanModels.Arch.Wasm.Smir.FromWasm.goSeq_zero \
+    LeanModels.Arch.Wasm.Smir.FromWasm.goSeq_brTable_cases \
+    LeanModels.Arch.Wasm.Smir.FromWasm.goInstr_allocation \
+    LeanModels.Arch.Wasm.Smir.FromWasm.goInstr_isolate \
+    LeanModels.Arch.Wasm.Smir.FromWasm.goSeq_allocation \
+    LeanModels.Arch.Wasm.Smir.FromWasm.goSeq_blockAllocation \
+    LeanModels.Arch.Wasm.Smir.FromWasm.fallthrough_eq \
+    LeanModels.Arch.Wasm.Smir.FromWasm.goSeq_stackAllocation \
+    LeanModels.Arch.Wasm.Smir.FromWasm.assemble_lookup \
+    LeanModels.Arch.Wasm.Smir.FromWasm.transFunc_layout \
+    LeanModels.Arch.Wasm.Smir.FromWasm.transFunc_signature \
+    LeanModels.Arch.Wasm.Smir.FromWasm.transFunc_refused \
+    LeanModels.Arch.Wasm.Smir.FromWasm.transFunc_one_block \
+    LeanModels.Arch.Wasm.Smir.FromWasm.transFunc_empty_block \
+    LeanModels.Arch.Wasm.Smir.FromWasm.transModule_lookup \
+    LeanModels.Arch.Wasm.Smir.FromWasm.transModule_size \
   | lake env lean --stdin
 echo "lean-models gate: ok"
