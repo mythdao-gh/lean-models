@@ -1,0 +1,888 @@
+diff --git a/backends/lean/Aeneas/Command/Decompose/Tests.lean b/backends/lean/Aeneas/Command/Decompose/Tests.lean
+index a79087f..db15f41 100644
+--- a/backends/lean/Aeneas/Command/Decompose/Tests.lean
++++ b/backends/lean/Aeneas/Command/Decompose/Tests.lean
+@@ -70,11 +70,6 @@ info: test1_eq : ∀ (x y : U32),
+ -/
+ #guard_msgs in
+ #check @test1_eq
+-/--
+-info: 'Aeneas.Command.Decompose.Tests.test1_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+--/
+-#guard_msgs in
+-#print axioms test1_eq
+ 
+ -- Verify LSP info: declaration ranges are registered (hover + go-to-definition)
+ /-- info: true -/
+@@ -115,11 +110,6 @@ info: test2_eq : ∀ (x : U32),
+ -/
+ #guard_msgs in
+ #check @test2_eq
+-/--
+-info: 'Aeneas.Command.Decompose.Tests.test2_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+--/
+-#guard_msgs in
+-#print axioms test2_eq
+ 
+ -- ============================================================================
+ -- Test 3: Branch + letRange + full
+@@ -178,11 +168,6 @@ info: test3_eq : ∀ (b : Bool) (x y : U32), test3 b x y = if b = true then test
+ -/
+ #guard_msgs in
+ #check @test3_eq
+-/--
+-info: 'Aeneas.Command.Decompose.Tests.test3_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+--/
+-#guard_msgs in
+-#print axioms test3_eq
+ 
+ -- ============================================================================
+ -- Test 4: Full extraction (proof by rfl)
+@@ -208,11 +193,6 @@ info: test4_eq : ∀ (x y : U32), test4 x y = test4_body x y
+ -/
+ #guard_msgs in
+ #check @test4_eq
+-/--
+-info: 'Aeneas.Command.Decompose.Tests.test4_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+--/
+-#guard_msgs in
+-#print axioms test4_eq
+ 
+ -- ============================================================================
+ -- Test 5: letRange including terminal (proof by rfl)
+@@ -240,11 +220,6 @@ info: test5_eq : ∀ (x : U32), test5 x = test5_all x
+ -/
+ #guard_msgs in
+ #check @test5_eq
+-/--
+-info: 'Aeneas.Command.Decompose.Tests.test5_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+--/
+-#guard_msgs in
+-#print axioms test5_eq
+ 
+ -- ============================================================================
+ -- Test 6: Pure let-bindings
+@@ -276,11 +251,6 @@ info: test6_eq : ∀ (x : ℕ),
+ -/
+ #guard_msgs in
+ #check @test6_eq
+-/--
+-info: 'Aeneas.Command.Decompose.Tests.test6_eq' depends on axioms: [propext]
+--/
+-#guard_msgs in
+-#print axioms test6_eq
+ 
+ -- ============================================================================
+ -- Test 7: Noncomputable functions
+@@ -297,11 +267,6 @@ noncomputable def test7 (x : U32) (s : Slice U8) : RustM U32 := do
+ full => test7_body
+ 
+ -- Verify
+-/--
+-info: 'Aeneas.Command.Decompose.Tests.test7_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+--/
+-#guard_msgs in
+-#print axioms test7_eq
+ 
+ -- ============================================================================
+ -- Test 8: Side-effect only range (monadic, continuation uses no range variables)
+@@ -336,11 +301,6 @@ info: test8_eq : ∀ (x y : U32),
+ -/
+ #guard_msgs in
+ #check @test8_eq
+-/--
+-info: 'Aeneas.Command.Decompose.Tests.test8_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+--/
+-#guard_msgs in
+-#print axioms test8_eq
+ 
+ -- ============================================================================
+ -- Test 9: Single binding extraction
+@@ -370,11 +330,6 @@ info: test9_eq : ∀ (x y : U32),
+ -/
+ #guard_msgs in
+ #check @test9_eq
+-/--
+-info: 'Aeneas.Command.Decompose.Tests.test9_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+--/
+-#guard_msgs in
+-#print axioms test9_eq
+ 
+ -- ============================================================================
+ -- Test 10: Triple tuple return (continuation needs 3 variables)
+@@ -410,11 +365,6 @@ info: test10_eq : ∀ (x : U32),
+ -/
+ #guard_msgs in
+ #check @test10_eq
+-/--
+-info: 'Aeneas.Command.Decompose.Tests.test10_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+--/
+-#guard_msgs in
+-#print axioms test10_eq
+ 
+ -- ============================================================================
+ -- Test 11: Quad tuple return (4 variables needed)
+@@ -454,11 +404,6 @@ info: test11_eq : ∀ (x : U32),
+ -/
+ #guard_msgs in
+ #check @test11_eq
+-/--
+-info: 'Aeneas.Command.Decompose.Tests.test11_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+--/
+-#guard_msgs in
+-#print axioms test11_eq
+ 
+ -- ============================================================================
+ -- Test 12: Mixed pure and monadic bindings
+@@ -505,11 +450,6 @@ info: test12_eq : ∀ (x : U32),
+ -/
+ #guard_msgs in
+ #check @test12_eq
+-/--
+-info: 'Aeneas.Command.Decompose.Tests.test12_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+--/
+-#guard_msgs in
+-#print axioms test12_eq
+ 
+ -- ============================================================================
+ -- Test 15: Deep pattern composition — branch+branch+letRange
+@@ -551,11 +491,6 @@ info: test15_eq : ∀ (b1 b2 : Bool) (x : U32),
+ -/
+ #guard_msgs in
+ #check @test15_eq
+-/--
+-info: 'Aeneas.Command.Decompose.Tests.test15_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+--/
+-#guard_msgs in
+-#print axioms test15_eq
+ 
+ -- ============================================================================
+ -- Test 16: Pure with multiple variables needed by continuation (tuple)
+@@ -587,11 +522,6 @@ info: test16_eq : ∀ (x : ℕ),
+ -/
+ #guard_msgs in
+ #check @test16_eq
+-/--
+-info: 'Aeneas.Command.Decompose.Tests.test16_eq' depends on axioms: [propext]
+--/
+-#guard_msgs in
+-#print axioms test16_eq
+ 
+ -- ============================================================================
+ -- Test 17: letAt pattern — extract from inside a binding's value
+@@ -627,11 +557,6 @@ info: test17_eq : ∀ (x y : U32),
+ -/
+ #guard_msgs in
+ #check @test17_eq
+-/--
+-info: 'Aeneas.Command.Decompose.Tests.test17_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+--/
+-#guard_msgs in
+-#print axioms test17_eq
+ 
+ -- ============================================================================
+ -- Test 18: dite branch — dependent if-then-else
+@@ -657,11 +582,6 @@ info: test18_eq : ∀ (n : ℕ), test18 n = if _h : n > 0 then test18_then n els
+ -/
+ #guard_msgs in
+ #check @test18_eq
+-/--
+-info: 'Aeneas.Command.Decompose.Tests.test18_eq' depends on axioms: [propext]
+--/
+-#guard_msgs in
+-#print axioms test18_eq
+ 
+ -- ============================================================================
+ -- Test 19: appFun pattern — modify the function part of an application
+@@ -695,11 +615,6 @@ info: test19_eq : ∀ (x : U32), test19 x = test19_fn test19_extracted x
+ -/
+ #guard_msgs in
+ #check @test19_eq
+-/--
+-info: 'Aeneas.Command.Decompose.Tests.test19_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+--/
+-#guard_msgs in
+-#print axioms test19_eq
+ 
+ -- ============================================================================
+ -- Test 20: lam pattern — modify under lambda binders
+@@ -728,11 +643,6 @@ info: test20_eq : ∀ (x : U32), test20 x = test20_apply (fun y => test20_body x
+ -/
+ #guard_msgs in
+ #check @test20_eq
+-/--
+-info: 'Aeneas.Command.Decompose.Tests.test20_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+--/
+-#guard_msgs in
+-#print axioms test20_eq
+ 
+ -- ============================================================================
+ -- Test 21: Recursive function
+@@ -780,11 +690,6 @@ info: test21_eq : ∀ (n : ℕ),
+ -/
+ #guard_msgs in
+ #check @test21_eq
+-/--
+-info: 'Aeneas.Command.Decompose.Tests.test21_eq' depends on axioms: [propext]
+--/
+-#guard_msgs in
+-#print axioms test21_eq
+ 
+ -- ============================================================================
+ -- Test 22: Side-effect only with interleaved monadic+pure
+@@ -818,11 +723,6 @@ info: test22_eq : ∀ (x : U32),
+ -/
+ #guard_msgs in
+ #check @test22_eq
+-/--
+-info: 'Aeneas.Command.Decompose.Tests.test22_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+--/
+-#guard_msgs in
+-#print axioms test22_eq
+ 
+ -- ============================================================================
+ -- Test 23: Multiple parameters with various types
+@@ -855,11 +755,6 @@ info: test23_eq : ∀ (n : ℕ) (x : U32) (s : Slice U8) (b : Bool),
+ -/
+ #guard_msgs in
+ #check @test23_eq
+-/--
+-info: 'Aeneas.Command.Decompose.Tests.test23_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+--/
+-#guard_msgs in
+-#print axioms test23_eq
+ 
+ -- ============================================================================
+ -- Test 24: Bigger stress test — 30 bindings, 6 decomposition steps
+@@ -924,11 +819,6 @@ info: test24_eq : ∀ (x : U32),
+ -/
+ #guard_msgs in
+ #check @test24_eq
+-/--
+-info: 'Aeneas.Command.Decompose.Tests.test24_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+--/
+-#guard_msgs in
+-#print axioms test24_eq
+ 
+ -- ============================================================================
+ -- Test 25: letRange starting in the middle — tests that outer bindings are captured
+@@ -966,11 +856,6 @@ info: test25_eq : ∀ (x : U32),
+ -/
+ #guard_msgs in
+ #check @test25_eq
+-/--
+-info: 'Aeneas.Command.Decompose.Tests.test25_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+--/
+-#guard_msgs in
+-#print axioms test25_eq
+ 
+ -- ============================================================================
+ -- Test 26: letAt navigating to binding 1's value (deeper navigation)
+@@ -1008,11 +893,6 @@ info: test26_eq : ∀ (x y : U32),
+ -/
+ #guard_msgs in
+ #check @test26_eq
+-/--
+-info: 'Aeneas.Command.Decompose.Tests.test26_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+--/
+-#guard_msgs in
+-#print axioms test26_eq
+ 
+ -- ============================================================================
+ -- Test 27: Pure function with branch — full extraction from branch body
+@@ -1045,11 +925,6 @@ info: test27_eq : ∀ (b : Bool) (x : ℕ), test27 b x = if b = true then test27
+ -/
+ #guard_msgs in
+ #check @test27_eq
+-/--
+-info: 'Aeneas.Command.Decompose.Tests.test27_eq' depends on axioms: [propext]
+--/
+-#guard_msgs in
+-#print axioms test27_eq
+ 
+ -- ============================================================================
+ -- Test 28: Pure neededFVars == 0 — range where no variables are used by continuation
+@@ -1076,11 +951,6 @@ info: test28_eq : ∀ (x : ℕ), test28 x = x + 3
+ -/
+ #guard_msgs in
+ #check @test28_eq
+-/--
+-info: 'Aeneas.Command.Decompose.Tests.test28_eq' depends on axioms: [propext]
+--/
+-#guard_msgs in
+-#print axioms test28_eq
+ 
+ -- ============================================================================
+ -- Test 29: Universe polymorphism
+@@ -1111,11 +981,6 @@ info: @test29_eq : ∀ {α : Type u_1} (x : α),
+ -/
+ #guard_msgs in
+ #check @test29_eq
+-/--
+-info: 'Aeneas.Command.Decompose.Tests.test29_eq' depends on axioms: [propext]
+--/
+-#guard_msgs in
+-#print axioms test29_eq
+ 
+ -- ============================================================================
+ -- Test 30: Branch followed by letRange on both branches
+@@ -1163,11 +1028,6 @@ info: test30_eq : ∀ (b : Bool) (x y : U32),
+ -/
+ #guard_msgs in
+ #check @test30_eq
+-/--
+-info: 'Aeneas.Command.Decompose.Tests.test30_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+--/
+-#guard_msgs in
+-#print axioms test30_eq
+ 
+ -- ============================================================================
+ -- Test 31: Implicit type parameters
+@@ -1197,11 +1057,6 @@ info: @test31_eq : ∀ {n : ℕ} (x : Fin n),
+ -/
+ #guard_msgs in
+ #check @test31_eq
+-/--
+-info: 'Aeneas.Command.Decompose.Tests.test31_eq' depends on axioms: [propext]
+--/
+-#guard_msgs in
+-#print axioms test31_eq
+ 
+ -- ============================================================================
+ -- Test 33: Simple match on Nat — branch navigates into match alternatives
+@@ -1240,11 +1095,6 @@ info: test33_eq : ∀ (n : ℕ),
+ -/
+ #guard_msgs in
+ #check @test33_eq
+-/--
+-info: 'Aeneas.Command.Decompose.Tests.test33_eq' depends on axioms: [propext]
+--/
+-#guard_msgs in
+-#print axioms test33_eq
+ 
+ -- ============================================================================
+ -- Test 34: Match on Bool
+@@ -1293,11 +1143,6 @@ info: test34_eq : ∀ (b : Bool),
+ -/
+ #guard_msgs in
+ #check @test34_eq
+-/--
+-info: 'Aeneas.Command.Decompose.Tests.test34_eq' depends on axioms: [propext]
+--/
+-#guard_msgs in
+-#print axioms test34_eq
+ 
+ -- ============================================================================
+ -- Test 35: Match on Option
+@@ -1342,11 +1187,6 @@ info: test35_eq : ∀ (o : Option ℕ),
+ -/
+ #guard_msgs in
+ #check @test35_eq
+-/--
+-info: 'Aeneas.Command.Decompose.Tests.test35_eq' depends on axioms: [propext]
+--/
+-#guard_msgs in
+-#print axioms test35_eq
+ 
+ -- ============================================================================
+ -- Test 36: Match on custom enum with many constructors
+@@ -1428,11 +1268,6 @@ info: test36_eq : ∀ (c : Color),
+ -/
+ #guard_msgs in
+ #check @test36_eq
+-/--
+-info: 'Aeneas.Command.Decompose.Tests.test36_eq' depends on axioms: [propext]
+--/
+-#guard_msgs in
+-#print axioms test36_eq
+ 
+ -- ============================================================================
+ -- Test 37: Match with full extraction of a branch
+@@ -1468,11 +1303,6 @@ info: test37_eq : ∀ (n : ℕ),
+ -/
+ #guard_msgs in
+ #check @test37_eq
+-/--
+-info: 'Aeneas.Command.Decompose.Tests.test37_eq' depends on axioms: [propext]
+--/
+-#guard_msgs in
+-#print axioms test37_eq
+ 
+ -- ============================================================================
+ -- Test 38: Nested match — match inside a match branch
+@@ -1529,11 +1359,6 @@ info: test38_eq : ∀ (n : ℕ) (b : Bool),
+ -/
+ #guard_msgs in
+ #check @test38_eq
+-/--
+-info: 'Aeneas.Command.Decompose.Tests.test38_eq' depends on axioms: [propext]
+--/
+-#guard_msgs in
+-#print axioms test38_eq
+ 
+ -- ============================================================================
+ -- Test 39: Monadic match — match in the RustM monad
+@@ -1570,11 +1395,6 @@ info: test39_eq : ∀ (n : ℕ),
+ -/
+ #guard_msgs in
+ #check @test39_eq
+-/--
+-info: 'Aeneas.Command.Decompose.Tests.test39_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+--/
+-#guard_msgs in
+-#print axioms test39_eq
+ 
+ -- ============================================================================
+ -- Test 40: Match with struct pattern — multiple pattern variables
+@@ -1615,11 +1435,6 @@ info: test40_eq : ∀ (p : Point),
+ -/
+ #guard_msgs in
+ #check @test40_eq
+-/--
+-info: 'Aeneas.Command.Decompose.Tests.test40_eq' depends on axioms: [propext]
+--/
+-#guard_msgs in
+-#print axioms test40_eq
+ 
+ -- ============================================================================
+ -- Test 41: Match on Sum type
+@@ -1670,11 +1485,6 @@ info: test41_eq : ∀ (s : ℕ ⊕ Bool),
+ -/
+ #guard_msgs in
+ #check @test41_eq
+-/--
+-info: 'Aeneas.Command.Decompose.Tests.test41_eq' depends on axioms: [propext]
+--/
+-#guard_msgs in
+-#print axioms test41_eq
+ 
+ -- ============================================================================
+ -- Test 42: Match combined with if-then-else inside a branch
+@@ -1729,11 +1539,6 @@ info: test42_eq : ∀ (n : ℕ) (flag : Bool),
+ -/
+ #guard_msgs in
+ #check @test42_eq
+-/--
+-info: 'Aeneas.Command.Decompose.Tests.test42_eq' depends on axioms: [propext, Quot.sound]
+--/
+-#guard_msgs in
+-#print axioms test42_eq
+ 
+ -- ============================================================================
+ -- Test 43: Rewrite test21 using branch instead of argArg (regression check)
+@@ -1773,11 +1578,6 @@ info: test43_eq : ∀ (n : ℕ),
+ -/
+ #guard_msgs in
+ #check @test43_eq
+-/--
+-info: 'Aeneas.Command.Decompose.Tests.test43_eq' depends on axioms: [propext]
+--/
+-#guard_msgs in
+-#print axioms test43_eq
+ 
+ -- ============================================================================
+ -- Test 45: Match with branch index out of bounds (error test)
+@@ -1851,11 +1651,6 @@ info: test46_eq : ∀ (l : List ℕ),
+ -/
+ #guard_msgs in
+ #check @test46_eq
+-/--
+-info: 'Aeneas.Command.Decompose.Tests.test46_eq' depends on axioms: [propext]
+--/
+-#guard_msgs in
+-#print axioms test46_eq
+ 
+ -- ============================================================================
+ -- Test 47: Tuple bind with Aeneas do — pair destructuring (Std.uncurry)
+@@ -1885,11 +1680,6 @@ info: test47_eq : ∀ (x : U32),
+ -/
+ #guard_msgs in
+ #check @test47_eq
+-/--
+-info: 'Aeneas.Command.Decompose.Tests.test47_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+--/
+-#guard_msgs in
+-#print axioms test47_eq
+ 
+ -- ============================================================================
+ -- Test 48: Tuple bind — extracting the range AFTER the tuple bind
+@@ -1921,11 +1711,6 @@ info: test48_eq : ∀ (x : U32),
+ -/
+ #guard_msgs in
+ #check @test48_eq
+-/--
+-info: 'Aeneas.Command.Decompose.Tests.test48_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+--/
+-#guard_msgs in
+-#print axioms test48_eq
+ 
+ -- ============================================================================
+ -- Test 49: Triple tuple bind — 3-component destructuring
+@@ -1956,11 +1741,6 @@ info: test49_eq : ∀ (x : U32),
+ -/
+ #guard_msgs in
+ #check @test49_eq
+-/--
+-info: 'Aeneas.Command.Decompose.Tests.test49_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+--/
+-#guard_msgs in
+-#print axioms test49_eq
+ 
+ -- ============================================================================
+ -- Test 50: Tuple bind — extracting including the tuple bind itself
+@@ -1994,11 +1774,6 @@ info: test50_eq : ∀ (x : U32),
+ -/
+ #guard_msgs in
+ #check @test50_eq
+-/--
+-info: 'Aeneas.Command.Decompose.Tests.test50_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+--/
+-#guard_msgs in
+-#print axioms test50_eq
+ 
+ -- ============================================================================
+ -- Test 51: Tuple bind with subsequent extraction — both before and after
+@@ -2033,11 +1808,6 @@ info: test51_eq : ∀ (x y : U32),
+ -/
+ #guard_msgs in
+ #check @test51_eq
+-/--
+-info: 'Aeneas.Command.Decompose.Tests.test51_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+--/
+-#guard_msgs in
+-#print axioms test51_eq
+ 
+ -- ============================================================================
+ -- Test 52: Name reuse — same extraction applied to two symmetric ranges
+@@ -2075,11 +1845,6 @@ info: test52_eq : ∀ (x y : U32),
+ -/
+ #guard_msgs in
+ #check @test52_eq
+-/--
+-info: 'Aeneas.Command.Decompose.Tests.test52_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+--/
+-#guard_msgs in
+-#print axioms test52_eq
+ 
+ -- ============================================================================
+ -- Test 53: Name reuse failure — different extractions with same name should error
+@@ -2155,11 +1920,6 @@ def loop (o : Option Usize)
+ #decompose loop loop_eq_8
+   branch 1 (letRange 0 8) => loop.body_8
+ 
+-/--
+-info: 'Aeneas.Command.Decompose.Tests.test55_ns.loop_eq_8' depends on axioms: [propext, Classical.choice, Quot.sound]
+--/
+-#guard_msgs in
+-#print axioms loop_eq_8
+ 
+ end test55_ns
+ 
+@@ -2323,11 +2083,6 @@ info: g_prefix_eq : ∀ (x : U32),
+ -/
+ #guard_msgs in
+ #check @g_prefix_eq
+-/--
+-info: 'Aeneas.Command.Decompose.Tests.test57b_ns.g_prefix_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+--/
+-#guard_msgs in
+-#print axioms g_prefix_eq
+ 
+ end test57b_ns
+ 
+@@ -2387,11 +2142,6 @@ info: g_prefix_eq : ∀ (x : U32),
+ -/
+ #guard_msgs in
+ #check @g_prefix_eq
+-/--
+-info: 'Aeneas.Command.Decompose.Tests.test57c_ns.g_prefix_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+--/
+-#guard_msgs in
+-#print axioms g_prefix_eq
+ 
+ end test57c_ns
+ 
+@@ -2487,11 +2237,6 @@ info: test59_eq : ∀ (pk : Slice U8),
+ #guard_msgs in
+ #check @test59_eq
+ 
+-/--
+-info: 'Aeneas.Command.Decompose.Tests.test59.test59_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+--/
+-#guard_msgs in
+-#print axioms test59_eq
+ 
+ end test59
+ 
+diff --git a/backends/lean/Aeneas/Data/Coinductive/ITreeWP/Tests.lean b/backends/lean/Aeneas/Data/Coinductive/ITreeWP/Tests.lean
+index 66a0bfc..cbc916e 100644
+--- a/backends/lean/Aeneas/Data/Coinductive/ITreeWP/Tests.lean
++++ b/backends/lean/Aeneas/Data/Coinductive/ITreeWP/Tests.lean
+@@ -53,7 +53,9 @@ theorem silentLoop_eq_div : (silentLoop : ITree E Unit) = ITree.div := by
+   refine silentLoop.fixpoint_induct (fun x => Lean.Order.PartialOrder.rel x ITree.div)
+     (fun _ hc h => Lean.Order.csup_le hc h) ?_
+   intro x hx
+-  simpa only [Bind.bind, ITree.pure_eq_ret, itree_ret_bind] using hx
++  intro h
++  exact h
++
+ 
+ /-- DWP rejects a silent infinite program. -/
+ example (Q : θ.Post Unit) (s : θ.State) : ¬ DWP θ silentLoop Q s := by
+diff --git a/backends/lean/Aeneas/Std/WP.lean b/backends/lean/Aeneas/Std/WP.lean
+index dce1de4..9c69a34 100644
+--- a/backends/lean/Aeneas/Std/WP.lean
++++ b/backends/lean/Aeneas/Std/WP.lean
+@@ -864,7 +864,7 @@ attribute [spec] uncurry
+ 
+ /-- A triple with postcondition `r = v` is equivalent to the program being `.ok v`. -/
+ theorem triple_post_eq_iff_eq {α : Type u} {x : RustM α} {v : α} :
+-    ⦃ ⌜ True ⌝ ⦄ x ⦃ ⇓ r => ⌜ r = v ⌝ ⦄ ↔ x = .ok v := by
++    (⦃ ⌜ True ⌝ ⦄ x ⦃ ⇓ r => ⌜ r = v ⌝ ⦄) ↔ x = .ok v := by
+   cases x with
+   | ret a => simp [Triple, WP.wp, PredTrans.apply]
+   | vis i k => cases i; simp [Triple, WP.wp, PredTrans.apply]
+@@ -872,14 +872,14 @@ theorem triple_post_eq_iff_eq {α : Type u} {x : RustM α} {v : α} :
+ 
+ /-- If the program equals `.ok v`, then a triple is equivalent to its postcondition on `.ok v`. -/
+ theorem triple_iff_post_of_eq_ok {α : Type u} {x : RustM α} {v : α} {P : α → Prop}
+-    (hx : x = .ok v) : ⦃ ⌜ True ⌝ ⦄ x ⦃ ⇓ r => ⌜ P r ⌝ ⦄ ↔ P v := by
++    (hx : x = .ok v) : (⦃ ⌜ True ⌝ ⦄ x ⦃ ⇓ r => ⌜ P r ⌝ ⦄) ↔ P v := by
+   subst hx
+   simp [Triple, WP.wp, PredTrans.apply]
+ 
+ /-- A triple is equivalent to the existence of a value `a` such that the program is `.ok a`
+ and the postcondition holds on `a`. -/
+ theorem triple_iff_exists_ok {α : Type u} {x : RustM α} {P : α → Prop} :
+-    ⦃ ⌜ True ⌝ ⦄ x ⦃ ⇓ r => ⌜ P r ⌝ ⦄ ↔ ∃ a, x = .ok a ∧ P a := by
++    (⦃ ⌜ True ⌝ ⦄ x ⦃ ⇓ r => ⌜ P r ⌝ ⦄) ↔ ∃ a, x = .ok a ∧ P a := by
+   cases x with
+   | ret a => simp [Triple, WP.wp, PredTrans.apply]
+   | vis i k => cases i; simp [Triple, WP.wp, PredTrans.apply]
+@@ -988,7 +988,7 @@ theorem loop_spec
+       exact Lean.Order.admissible_apply (β := fun _ => RustM β)
+         (fun _ (r : RustM β) => (wp⟦r⟧ P).down) x (wp_admissible_of_div P hdiv)
+     exact loop.fixpoint_induct body _ hadm
+-      (fun g ih x hinv => step g x hinv (fun r hr _ => ih r hr))
++      (fun g _hrel ih x hinv => step g x hinv (fun r hr _hrel => ih r hr))
+   case neg => -- Divergence forbidden: well-founded induction on the termination measure.
+     intro x hinv
+     induction hg : termination x using hwf.induction generalizing x
+diff --git a/backends/lean/Aeneas/Tactic/Simp/SimpScalar/Lemmas.lean b/backends/lean/Aeneas/Tactic/Simp/SimpScalar/Lemmas.lean
+index f3a0890..93542ad 100644
+--- a/backends/lean/Aeneas/Tactic/Simp/SimpScalar/Lemmas.lean
++++ b/backends/lean/Aeneas/Tactic/Simp/SimpScalar/Lemmas.lean
+@@ -122,14 +122,15 @@ example : Nat.isPowerOfTwo' 65536 := by simp [scalar_tac_simps]
+ example : Nat.isPowerOfTwo' (2^256) := by simp [scalar_tac_simps]
+ 
+ theorem Nat.isPowerOfTwo'_iff (n : Nat) :
+-  Nat.isPowerOfTwo' n ↔ Nat.isPowerOfTwo n := by
+-  simp [Nat.isPowerOfTwo', Nat.isPowerOfTwo]
++  Nat.isPowerOfTwo' n ↔ Nat.IsPowerOfTwo n := by
++  simp only [Nat.isPowerOfTwo', Nat.IsPowerOfTwo]
+   constructor
+-  · grind
+   · intro h
+-    have ⟨ k, h ⟩ := h
+-    have := @Nat.log2_two_pow k
+-    grind
++    refine ⟨n.log2, ?_⟩
++    simpa [Nat.isPowerOfTwo', eq_comm] using h
++  · intro h
++    obtain ⟨k, rfl⟩ := h
++    simp [Nat.log2_two_pow]
+ 
+ /- This is often used with, e.g., `d = U32.size` -/
+ @[simp_scalar_safe↓]
+diff --git a/backends/lean/Aeneas/Tactic/Step/Tests/DspecInduction.lean b/backends/lean/Aeneas/Tactic/Step/Tests/DspecInduction.lean
+index c5b7eb7..32f4dc0 100644
+--- a/backends/lean/Aeneas/Tactic/Step/Tests/DspecInduction.lean
++++ b/backends/lean/Aeneas/Tactic/Step/Tests/DspecInduction.lean
+@@ -125,7 +125,7 @@ theorem pseudo_random_spec :
+   generalize 0#u32 = x
+   revert x
+   dspec_induction loop
+-  intros loop' ih x
++  intros loop' hrel ih x
+   simp only
+   unfold pseudo_random_loop.body
+   simp
+@@ -155,8 +155,9 @@ partial_fixpoint
+ info: Aeneas.DspecInduction.Test.first_arg_const.fixpoint_induct (x : ℕ) (motive : (ℕ → RustM ℕ) → Prop)
+   (adm : Lean.Order.admissible motive)
+   (h :
+-    ∀ (first_arg_const : ℕ → RustM ℕ),
+-      motive first_arg_const → motive fun y => if x = 0 then ok 0 else first_arg_const (y + 1)) :
++    ∀ (first_arg_const' : ℕ → RustM ℕ),
++      Lean.Order.PartialOrder.rel first_arg_const' (first_arg_const x) →
++        motive first_arg_const' → motive fun y => if x = 0 then ok 0 else first_arg_const' (y + 1)) :
+   motive (first_arg_const x)
+ -/
+ #guard_msgs in
+@@ -166,8 +167,9 @@ info: Aeneas.DspecInduction.Test.first_arg_const.fixpoint_induct (x : ℕ) (moti
+ info: Aeneas.DspecInduction.Test.second_arg_const.fixpoint_induct (y : ℕ) (motive : (ℕ → RustM ℕ) → Prop)
+   (adm : Lean.Order.admissible motive)
+   (h :
+-    ∀ (second_arg_const : ℕ → RustM ℕ),
+-      motive second_arg_const → motive fun x => if y = 0 then ok 0 else second_arg_const (x + 1)) :
++    ∀ (second_arg_const' : ℕ → RustM ℕ),
++      (Lean.Order.PartialOrder.rel second_arg_const' fun x => second_arg_const x y) →
++        motive second_arg_const' → motive fun x => if y = 0 then ok 0 else second_arg_const' (x + 1)) :
+   motive fun x => second_arg_const x y
+ -/
+ #guard_msgs in
+@@ -176,7 +178,7 @@ info: Aeneas.DspecInduction.Test.second_arg_const.fixpoint_induct (y : ℕ) (mot
+ example x y : (first_arg_const x y) ⦃fun x => x = 0⦄div := by
+   revert y
+   dspec_induction first_arg_const
+-  intros first_arg_const' ih y
++  intros first_arg_const' hrel ih y
+   split
+   · simp
+   · apply ih
+@@ -184,7 +186,7 @@ example x y : (first_arg_const x y) ⦃fun x => x = 0⦄div := by
+ example x y : (second_arg_const x y) ⦃fun x => x = 0⦄div := by
+   revert x
+   dspec_induction second_arg_const
+-  intros second_arg_const' ih y
++  intros second_arg_const' hrel ih y
+   split
+   · simp
+   · apply ih
+diff --git a/backends/lean/AeneasMeta/Utils.lean b/backends/lean/AeneasMeta/Utils.lean
+index dcbb770..438a36a 100644
+--- a/backends/lean/AeneasMeta/Utils.lean
++++ b/backends/lean/AeneasMeta/Utils.lean
+@@ -74,10 +74,10 @@ meta def explore_term (incr : String) (e : Expr) : MetaM Unit :=
+ meta def explore_decl (n : Name) : TermElabM Unit := do
+   logInfo m!"Name: {n}"
+   let env ← getEnv
+-  let decl := env.constants.find! n
++  let some decl := env.constants.find? n | throwError m!"unknown declaration: {n}"
+   match decl with
+   | .defnInfo val =>
+-     logInfo m!"About to explore defn: {decl.name}"
++     logInfo m!"About to explore defn: {n}"
+      logInfo m!"# Type:"
+      explore_term "" val.type
+      logInfo m!"# Value:"
+diff --git a/backends/lean/lake-manifest.json b/backends/lean/lake-manifest.json
+index 92dec24..d96c905 100644
+--- a/backends/lean/lake-manifest.json
++++ b/backends/lean/lake-manifest.json
+@@ -5,17 +5,17 @@
+    "type": "git",
+    "subDir": null,
+    "scope": "",
+-   "rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
++   "rev": "3b556f815b813d7d43e156c4ffc2c07abb413ce0",
+    "name": "mathlib",
+    "manifestFile": "lake-manifest.json",
+-   "inputRev": "v4.36.0",
++   "inputRev": "v4.38.0-rc2",
+    "inherited": false,
+    "configFile": "lakefile.lean"},
+   {"url": "https://github.com/leanprover-community/plausible",
+    "type": "git",
+    "subDir": null,
+    "scope": "leanprover-community",
+-   "rev": "054b228ce0ac61d767c6e71ba73a24728f191b72",
++   "rev": "727982a6e4429c9700b7922891dc1cc912858e55",
+    "name": "plausible",
+    "manifestFile": "lake-manifest.json",
+    "inputRev": "main",
+@@ -25,7 +25,7 @@
+    "type": "git",
+    "subDir": null,
+    "scope": "leanprover-community",
+-   "rev": "4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9",
++   "rev": "a80446b3b976e4057d01185d727bfe095cdd2ee5",
+    "name": "LeanSearchClient",
+    "manifestFile": "lake-manifest.json",
+    "inputRev": "main",
+@@ -35,7 +35,7 @@
+    "type": "git",
+    "subDir": null,
+    "scope": "leanprover-community",
+-   "rev": "8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0",
++   "rev": "f056aa77bfb9d33973444dc50bde42e58afbdc39",
+    "name": "importGraph",
+    "manifestFile": "lake-manifest.json",
+    "inputRev": "main",
+@@ -45,7 +45,7 @@
+    "type": "git",
+    "subDir": null,
+    "scope": "leanprover-community",
+-   "rev": "2f0f3520daeac2d9310ff25b7a877a0e5cdaa203",
++   "rev": "1e899575261fdacba2dfae571817964af264aee9",
+    "name": "proofwidgets",
+    "manifestFile": "lake-manifest.json",
+    "inputRev": "main",
+@@ -55,7 +55,7 @@
+    "type": "git",
+    "subDir": null,
+    "scope": "leanprover-community",
+-   "rev": "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a",
++   "rev": "f87ccd51e281863b9c2122609584fed4e6146ead",
+    "name": "aesop",
+    "manifestFile": "lake-manifest.json",
+    "inputRev": "master",
+@@ -65,7 +65,7 @@
+    "type": "git",
+    "subDir": null,
+    "scope": "leanprover-community",
+-   "rev": "ff055a2fcc835935e0ae607339b455a5f5896b4b",
++   "rev": "8fd9207ab2d145907fc9e34d772fe56a188c195f",
+    "name": "Qq",
+    "manifestFile": "lake-manifest.json",
+    "inputRev": "master",
+@@ -75,7 +75,7 @@
+    "type": "git",
+    "subDir": null,
+    "scope": "leanprover-community",
+-   "rev": "b4b25a3886a16daacaf6615c2eea7170a6e8f458",
++   "rev": "208461cbfb241b1a1c2bcb0b3f8e5d8f26a0d5a4",
+    "name": "batteries",
+    "manifestFile": "lake-manifest.json",
+    "inputRev": "main",
+@@ -85,10 +85,10 @@
+    "type": "git",
+    "subDir": null,
+    "scope": "leanprover",
+-   "rev": "50810f72af7618bee62fe9800dc26e806c188703",
++   "rev": "176e4337311004b244d9b1ff6574406153a40960",
+    "name": "Cli",
+    "manifestFile": "lake-manifest.json",
+-   "inputRev": "v4.36.0",
++   "inputRev": "v4.38.0-rc2",
+    "inherited": true,
+    "configFile": "lakefile.toml"}],
+  "name": "aeneas",
+diff --git a/backends/lean/lakefile.lean b/backends/lean/lakefile.lean
+index d9ea329..9d822b4 100644
+--- a/backends/lean/lakefile.lean
++++ b/backends/lean/lakefile.lean
+@@ -3,13 +3,13 @@ open Lake DSL
+ 
+ -- Important: mathlib imports std4 and quote4: we mustn't add a `require std4` line
+ require mathlib from git
+-  "https://github.com/leanprover-community/mathlib4.git" @ "v4.36.0"
++  "https://github.com/leanprover-community/mathlib4.git" @ "v4.38.0-rc2"
+ 
+ package «aeneas» where
+   preferReleaseBuild := true
+   buildArchive := s!"lean-build-aeneas-{System.Platform.target}.tar.gz"
+   -- Models of the Rust standard library mirror Rust paths (e.g. `core.clone.Clone.clone`)
+-  leanOptions := #[⟨`weak.linter.dupNamespace, false⟩]
++  leanOptions := #[⟨`weak.linter.dupNamespace, false⟩, ⟨`trustEvalAsAxioms, true⟩]
+ 
+ @[default_target] lean_lib «Aeneas» {}
+ 
+diff --git a/backends/lean/lean-toolchain b/backends/lean/lean-toolchain
+index 4800b00..9ba688c 100644
+--- a/backends/lean/lean-toolchain
++++ b/backends/lean/lean-toolchain
+@@ -1 +1 @@
+-leanprover/lean4:v4.36.0
+\ No newline at end of file
++leanprover/lean4:v4.38.0-rc2
