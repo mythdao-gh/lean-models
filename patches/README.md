@@ -104,3 +104,21 @@ fails in 8 files on upstream mathlib renames:
 That is a genuine 8-file port of CompPoly to 4.38 mathlib — a real task for
 whoever owns Clean/CompPoly, not a mechanical patch. Until then Clean (and so
 revold + mythos) stay on 4.35.
+
+**Update (2026-12-29, CompPoly attempt):** tried both routes, neither works yet.
+
+- `CompPoly @ v4.35.0 (78f1aaa/06686e4)` on 4.38: builds 7101/7188, 8 files fail
+  on mathlib renames: `Polynomial.coeff` → `AddMonoidAlgebra.coeff` (dot
+  notation still works; the explicit `Polynomial.coeff` name is gone),
+  `Polynomial.charP`, `Distrib.left_distrib`, `AlgEquiv.commutes'`
+  (now `map_smul'`), `coeff_smul`, `support_coeff_finSuccEquivNth`.
+- `CompPoly @ v4.37.0 (33736d8)` on 4.38: also fails, on `ByteArray`
+  conflicts (`ByteArray.ugetUInt32LE`/`usetUInt32LE` already declared in 4.38)
+  and a Batteries mismatch.
+- Inherited-deps step is automated: `patches/fix-inherited-deps.py` copies each
+  inherited package's `rev` from mathlib's own manifest at a given ref (run it
+  after repointing mathlib, else Batteries/OpenPrivate fails on
+  `ConstMap.const2ModIdx`).
+
+So Clean needs a CompPoly fork with the 8-file rename port (owner decision),
+then the Clean build itself can be attempted.
