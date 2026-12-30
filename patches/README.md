@@ -122,3 +122,40 @@ revold + mythos) stay on 4.35.
 
 So Clean needs a CompPoly fork with the 8-file rename port (owner decision),
 then the Clean build itself can be attempted.
+
+## CompPoly 4.38 port — WIP patch (21 of 26 files)
+
+`compoly-4.38-wip.patch` applies to `Verified-zkEVM/CompPoly` at **v4.35.0**
+(commit 06686e4c) with `lean-toolchain` → v4.38.0-rc2 and mathlib →
+v4.38.0-rc2. It ports 21 of the 26 failing files:
+
+- `Polynomial.coeff` → dot notation (`p.coeff i` / `AddMonoidAlgebra.coeff`),
+  `Polynomial.charP` → `CharP` (as `infer_instance`), `Distrib.left_distrib`
+  → `left_distrib`, `coeff_smul` → `AddMonoidAlgebra.coeff_smul_apply`,
+  `coeff_one_zero` → `coeff_one`, `NonUnitalNonAssocRing.right_distrib` →
+  `right_distrib`
+- `AlgEquiv.commutes'` → `map_smul'` (2 elaborations rewritten)
+- `Finsupp.single_apply` now gives `if i = n` (flipped) → `eq_comm`
+- `Nat.strong_induction_on` case name `h` → `ind`
+- `p - q` is no longer defeq to `p + -q` at `CPolynomial`; explicit `sub_eq_add_neg`
+- `ite_eq_right` → `if_neg (Ne.symm _)`
+- `natDegree_X_pow_sub_C` needs `simp only`/explicit application
+- `Nat.strong_induction_on (p := …)` → `(motive := …)`
+
+Still failing (5 files, ~12 errors) when last built on 4.38:
+`Bivariate/ToPoly` (6), `Multivariate/Rename` (2), `Fields/Binary/AdditiveNTT/Intermediate` (2),
+`Univariate/DivisionCorrectness` (1), `Univariate/Barycentric` (1).
+Those need a bit more work: `sum_subset` argument shape, `ExtTreeMap` `if`
+orientation, `coeff_add`/`coeff_smul` simp set, `lowEq` sub→add+neg, and a
+`rw <;> norm_num` that now closes the goal early.
+
+Build with:
+```sh
+git clone https://github.com/Verified-zkEVM/CompPoly && cd CompPoly
+git checkout v4.35.0
+git apply /path/to/patches/compoly-4.38-wip.patch
+echo "leanprover/lean4:v4.38.0-rc2" > lean-toolchain
+sed -i '' 's|@ git "v4.35.0"|@ git "v4.38.0-rc2"|' lakefile.lean
+lake update && python3 /path/to/patches/fix-inherited-deps.py .
+lake exe cache get && lake build CompPoly
+```

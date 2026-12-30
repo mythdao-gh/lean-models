@@ -1,0 +1,510 @@
+diff --git a/CompPoly/Bivariate/ToPoly.lean b/CompPoly/Bivariate/ToPoly.lean
+index 534729e..4536888 100644
+--- a/CompPoly/Bivariate/ToPoly.lean
++++ b/CompPoly/Bivariate/ToPoly.lean
+@@ -188,8 +188,8 @@ theorem ofPoly_coeff {R : Type*} [BEq R] [LawfulBEq R] [Nontrivial R] [Semiring
+           Finset.sum (Polynomial.support p) (fun j ↦
+             CPolynomial.coeff
+               (CPolynomial.monomial j
+-                ⟨Polynomial.toImpl (Polynomial.coeff p j),
+-                  CPolynomial.Raw.isCanonical_toImpl (Polynomial.coeff p j)⟩) n) := by
++                ⟨Polynomial.toImpl (p.coeff j),
++                  CPolynomial.Raw.isCanonical_toImpl (p.coeff j)⟩) n) := by
+         unfold CBivariate.ofPoly
+         induction' p.support using Finset.induction with j s hj ih
+         · exact CPolynomial.eq_iff_coeff.mpr (congrFun rfl)
+diff --git a/CompPoly/Data/Polynomial/Frobenius.lean b/CompPoly/Data/Polynomial/Frobenius.lean
+index 41a6404..ba6401a 100644
+--- a/CompPoly/Data/Polynomial/Frobenius.lean
++++ b/CompPoly/Data/Polynomial/Frobenius.lean
+@@ -196,7 +196,7 @@ theorem frobenius_identity_in_ground_field
+   let p := ringChar Fq
+   obtain ⟨n, hp, hn⟩ := FiniteField.card Fq p
+   rw [hn]
+-  have : CharP Fq[X] p := Polynomial.charP
++  have : CharP Fq[X] p := by infer_instance
+   exact add_pow_expChar_pow f g p ↑n
+ 
+ variable {L : Type*} [CommRing L] [Algebra Fq L] [Nontrivial L]
+@@ -220,7 +220,7 @@ theorem frobenius_identity_in_algebra [Fact (Nat.Prime (ringChar Fq))]
+     have h_charP_L := (RingHom.charP_iff (A := L) (f := algebraMap Fq L)
+       (H := h_inj) p).mp h_charP_Fq
+     exact h_charP_L
+-  have h_charP_L_X : CharP L[X] p := Polynomial.charP
++  have h_charP_L_X : CharP L[X] p := by infer_instance
+   exact add_pow_expChar_pow f g p ↑n
+ 
+ omit [Fintype Fq] [Nontrivial L] in
+diff --git a/CompPoly/Data/Polynomial/MonomialBasis.lean b/CompPoly/Data/Polynomial/MonomialBasis.lean
+index 82c9151..e28c785 100644
+--- a/CompPoly/Data/Polynomial/MonomialBasis.lean
++++ b/CompPoly/Data/Polynomial/MonomialBasis.lean
+@@ -59,7 +59,7 @@ noncomputable def monomialBasisOfDegreeLT {n : ℕ} : Basis (Fin n) L (L⦃< n
+       exact Subtype.ext_iff.mp hl
+ 
+     have h_coeff_eq_li :
+-      coeff (Finsupp.linearCombination L monomials_in_submodule l).val i = l i := by
++      (Finsupp.linearCombination L monomials_in_submodule l).val.coeff i = l i := by
+       -- `span_le` changes the goal to showing every vector in the generating set
+       set v := monomials_in_submodule
+       simp only [v, monomials_in_submodule, monomial_one_right_eq_X_pow]
+@@ -67,7 +67,7 @@ noncomputable def monomialBasisOfDegreeLT {n : ℕ} : Basis (Fin n) L (L⦃< n
+       simp only [SetLike.mk_smul_mk]
+       conv =>
+         lhs
+-        simp only [Finsupp.sum, AddSubmonoidClass.coe_finsetSum, finsetSum_coeff, coeff_smul,
++        simp only [Finsupp.sum, AddSubmonoidClass.coe_finsetSum, finsetSum_coeff, AddMonoidAlgebra.coeff_smul_apply,
+           coeff_X_pow, smul_eq_mul, mul_ite, mul_one, mul_zero, monomials_in_submodule, v]
+       -- ⊢ (∑ x ∈ l.support, if ↑i = ↑x then l x else 0) = l i
+       simp_rw [Fin.val_eq_val, eq_comm]
+diff --git a/CompPoly/Data/RingTheory/AlgebraTower.lean b/CompPoly/Data/RingTheory/AlgebraTower.lean
+index a9e2dd1..8bea485 100644
+--- a/CompPoly/Data/RingTheory/AlgebraTower.lean
++++ b/CompPoly/Data/RingTheory/AlgebraTower.lean
+@@ -180,11 +180,11 @@ def AlgebraTowerEquiv.toAlgEquivOverLeft (e : AlgebraTowerEquiv A B) (i j : ι)
+     toEquiv := by
+       have hRingEquiv := e.toRingEquiv j
+       exact hRingEquiv.toEquiv
+-    commutes' := fun r => by
++    map_smul' := fun r a => by
+       simp only [RingEquiv.toEquiv_eq_coe, Equiv.toFun_as_coe, EquivLike.coe_coe]
+-      unfold instAij instAiBij
++      rw [Algebra.smul_def, Algebra.smul_def, map_mul]
++      congr 1
+       simp only [AlgebraTowerEquiv.algebraMapRightUp, RingHom.algebraMap_toAlgebra]
+-      simp only [RingEquiv.toRingHom_eq_coe, RingHom.coe_comp, RingHom.coe_coe, Function.comp_apply]
+       exact Eq.symm (e.commutesLeft' i j h r)
+     map_mul' := fun x y => by
+       simp only [RingEquiv.toEquiv_eq_coe, Equiv.toFun_as_coe, EquivLike.coe_coe, map_mul]
+diff --git a/CompPoly/Fields/Binary/AdditiveNTT/Intermediate.lean b/CompPoly/Fields/Binary/AdditiveNTT/Intermediate.lean
+index 5c2fc0c..0ba26fb 100644
+--- a/CompPoly/Fields/Binary/AdditiveNTT/Intermediate.lean
++++ b/CompPoly/Fields/Binary/AdditiveNTT/Intermediate.lean
+@@ -879,7 +879,7 @@ def intermediateToCoeffsVec (i : Fin r) : -- (h_i : i ≤ ℓ)
+     L⦃<2^(ℓ - i)⦄[X] →ₗ[L] IntermediateCoeffVecSpace (L := L) (ℓ := ℓ) i where
+   toFun := fun p => fun k => p.val.coeff k.val
+   map_add' := fun p q => by ext k; simp [coeff_add]
+-  map_smul' := fun c p => by ext k; simp [coeff_smul, smul_eq_mul]
++  map_smul' := fun c p => by ext k; simp [AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul]
+ 
+ /-- The Change-of-Basis Matrix from the Intermediate Novel Basis to the Monomial Basis.
+     A_jk = coeff of X^k in intermediate basis vector X_j. -/
+diff --git a/CompPoly/Fields/Binary/Tower/Abstract/Algebra.lean b/CompPoly/Fields/Binary/Tower/Abstract/Algebra.lean
+index 8cc1b1a..7b68f11 100644
+--- a/CompPoly/Fields/Binary/Tower/Abstract/Algebra.lean
++++ b/CompPoly/Fields/Binary/Tower/Abstract/Algebra.lean
+@@ -107,7 +107,7 @@ theorem towerAlgebraMap_succ_last (r : ℕ) : ∀ l : ℕ, (h_le : l ≤ r) →
+   (towerAlgebraMap (l:=l+1) (r:=r+1) (by omega)).comp (towerAlgebraMap
+     (l:=l) (r:=l+1) (by omega)) := by
+   induction r using Nat.strong_induction_on with
+-  | h r ih_r => -- prove for width = r + 1
++  | ind r ih_r => -- prove for width = r + 1
+     intro l h_le
+     if h_l_eq_r : l = r then
+       subst h_l_eq_r
+@@ -148,7 +148,7 @@ theorem towerAlgebraMap_assoc : ∀ r mid l : ℕ, (h_l_le_mid : l ≤ mid) →
+   -- We induct on `r`, keeping `l` and `mid` as variables in the induction hypothesis.
+   intro r
+   induction r using Nat.strong_induction_on with
+-  | h r ih_r => -- right width = r, left width = l
++  | ind r ih_r => -- right width = r, left width = l
+     intro mid l h_l_le_mid h_mid_le_r
+     -- A = |l| --- (1) --- |mid| --- (2) --- |r-1| --- (3) --- |r|
+     -- Proof : A = 3 ∘ (12) (succ decomposition) = 3 ∘ (2 ∘ 1) (induction hypothesis)
+@@ -259,8 +259,10 @@ def BTField_succ_alg_equiv_adjoinRoot (k : ℕ) :
+     right_inv := by { intro x; cases h_eq; rfl },
+     map_mul'  := by { intros x y; cases h_eq; rfl },
+     map_add'  := by { intros x y; cases h_eq; rfl },
+-    commutes' := by {
+-      intros r
++    map_smul' := by {
++      intros r x
++      simp only [Equiv.cast_apply, Algebra.smul_def]
++      cases h_eq
+       rw [algebraMap_adjacent_tower_def]
+       rfl -- canonicalEmbedding is compatible with AdjoinRoot
+     }
+diff --git a/CompPoly/Fields/Binary/Tower/Concrete/Algebra.lean b/CompPoly/Fields/Binary/Tower/Concrete/Algebra.lean
+index 5e1b310..8f134ca 100644
+--- a/CompPoly/Fields/Binary/Tower/Concrete/Algebra.lean
++++ b/CompPoly/Fields/Binary/Tower/Concrete/Algebra.lean
+@@ -145,7 +145,7 @@ theorem concreteTowerAlgebraMap_succ_last (r : ℕ) : ∀ l : ℕ, (h_le : l ≤
+   (concreteTowerAlgebraMap (l:=l + 1) (r:=r + 1) (by omega)).comp (concreteTowerAlgebraMap
+     (l:=l) (r:=l + 1) (by omega)) := by
+   induction r using Nat.strong_induction_on with
+-  | h r ih_r => -- prove for width = r + 1
++  | ind r ih_r => -- prove for width = r + 1
+     intro l h_le
+     if h_l_eq_r : l = r then
+       subst h_l_eq_r
+@@ -188,7 +188,7 @@ theorem concreteTowerAlgebraMap_assoc :
+   -- We induct on `r`, keeping `l` and `mid` as variables in the induction hypothesis.
+   intro r
+   induction r using Nat.strong_induction_on with
+-  | h r ih_r => -- right width = r, left width = l
++  | ind r ih_r => -- right width = r, left width = l
+     intro mid l h_l_le_mid h_mid_le_r
+     -- A = |l| --- (1) --- |mid| --- (2) --- |r - 1| --- (3) --- |r|
+     -- Proof : A = 3 ∘ (12) (succ decomposition) = 3 ∘ (2 ∘ 1) (induction hypothesis)
+diff --git a/CompPoly/Fields/Binary/Tower/Concrete/Field.lean b/CompPoly/Fields/Binary/Tower/Concrete/Field.lean
+index 76d0ea9..f4129b7 100644
+--- a/CompPoly/Fields/Binary/Tower/Concrete/Field.lean
++++ b/CompPoly/Fields/Binary/Tower/Concrete/Field.lean
+@@ -191,7 +191,7 @@ lemma concrete_pow_base_one
+     (prevBTFieldProps : ConcreteBTFieldProps (k := k - 1)) (n : ℕ) :
+   concrete_pow_nat (k:=k) (x:=1) n = 1 := by
+   induction n using Nat.strong_induction_on with
+-  | h n ih =>
++  | ind n ih =>
+     -- ih : ∀ m, m < n → concrete_pow_nat (k:=k) (x:=1) m = 1
+     unfold concrete_pow_nat
+     by_cases h_n_zero : n = 0
+@@ -837,7 +837,7 @@ theorem zpow_def (a : ConcreteBTField k) (n : ℤ) :
+ theorem concrete_pow_nat_eq_pow (a : ConcreteBTField k) (n : ℕ) :
+     concrete_pow_nat a n = a ^ n := by
+   induction n using Nat.strong_induction_on generalizing a with
+-  | h n ih =>
++  | ind n ih =>
+     rw [concrete_pow_nat]
+     split_ifs with hzero heven
+     · subst n
+diff --git a/CompPoly/Fields/Binary/Tower/Support/DefiningPoly.lean b/CompPoly/Fields/Binary/Tower/Support/DefiningPoly.lean
+index 6d06ae3..3f841e8 100644
+--- a/CompPoly/Fields/Binary/Tower/Support/DefiningPoly.lean
++++ b/CompPoly/Fields/Binary/Tower/Support/DefiningPoly.lean
+@@ -87,7 +87,7 @@ lemma definingPoly_is_not_unit {F : Type*} [Field F] [Fintype F] (s : F) [NeZero
+ lemma definingPoly_coeffOf0 {F : Type*} [Field F] [Fintype F] (s : F) [NeZero s] :
+     (definingPoly s).coeff 0 = 1 := by
+   simp only [definingPoly, coeff_add, coeff_X_pow, OfNat.zero_ne_ofNat, ↓reduceIte,
+-      mul_coeff_zero, coeff_C_zero, coeff_X_zero, mul_zero, add_zero, coeff_one_zero, zero_add]
++      mul_coeff_zero, coeff_C_zero, coeff_X_zero, mul_zero, add_zero, coeff_one, zero_add]
+ 
+ lemma definingPoly_coeffOf1 {F : Type*} [Field F] [Fintype F] (s : F) [NeZero s] :
+     (definingPoly s).coeff 1 = s := by
+diff --git a/CompPoly/Fields/Binary/Tower/Support/Preliminaries.lean b/CompPoly/Fields/Binary/Tower/Support/Preliminaries.lean
+index 714800e..975b881 100644
+--- a/CompPoly/Fields/Binary/Tower/Support/Preliminaries.lean
++++ b/CompPoly/Fields/Binary/Tower/Support/Preliminaries.lean
+@@ -160,7 +160,7 @@ theorem is_unit_iff_deg_0 {R : Type*} [Field R] {p : R[X]} : p.degree = 0 ↔ Is
+   constructor
+   · -- (→) If degree = 0, then p is a unit
+     intro h_deg_zero
+-    let a := coeff p 0
++    let a := p.coeff 0
+     have p_is_C : p = C a := eq_C_of_degree_eq_zero h_deg_zero
+     -- Show a ≠ 0 (since degree = 0 ≠ ⊥)
+     have h_a_ne_zero : a ≠ 0 := by
+@@ -349,15 +349,14 @@ theorem unique_linear_sum_repr (R : Type*) [CommRing R] (S : Type*) [CommRing S]
+         unfold repr2
+         rw [Finsupp.add_apply]
+         rw [Finsupp.single_apply, Finsupp.single_apply]
+-        rw [ite_eq_left rfl] -- i0 = i0
+-        rw [ite_eq_right i1_ne_i0]
++        rw [if_pos rfl, if_neg i1_ne_i0.symm]
+         rw [zero_add]
+     have repr2_i1 : repr2 i1 = y.1 := by
+       unfold repr2
+       rw [Finsupp.add_apply]
+       rw [Finsupp.single_apply, Finsupp.single_apply]
+-      rw [ite_eq_left rfl] -- ⊢ (y.1 + if i0 = i1 then y.2 else 0) = y.1
+-      rw [ite_eq_right (fun h => i1_ne_i0 h.symm)]
++      rw [if_pos rfl]
++      rw [if_neg i1_ne_i0]
+       rw [add_zero]
+     have sum_repr_eq : ∑ i : Fin pb.dim, repr2 i • pb.basis i = s := by
+       rw [sum_univ_twos (hn := h_dim) (f := fun i => repr2 i • pb.basis i)]
+diff --git a/CompPoly/Fields/Extension/Binomial.lean b/CompPoly/Fields/Extension/Binomial.lean
+index ede64ce..820b27c 100644
+--- a/CompPoly/Fields/Extension/Binomial.lean
++++ b/CompPoly/Fields/Extension/Binomial.lean
+@@ -172,7 +172,7 @@ theorem irreducible_X_pow_sub_C_iff {d q : ℕ} {W : F} (hcard : Fintype.card F
+       (W ^ ((q ^ d - 1) / d) = 1 ∧
+         ∀ ℓ ∈ d.primeFactors, W ^ ((q ^ (d / ℓ) - 1) / d) ≠ 1) := by
+   subst hcard
+-  have h_deg : ((X : F[X]) ^ d - C W).natDegree = d := natDegree_X_pow_sub_C
++  have h_deg : ((X : F[X]) ^ d - C W).natDegree = d := by simp only [natDegree_X_pow_sub_C]
+   constructor
+   · intro h_irr
+     obtain ⟨h₁, h₂⟩ := rabin_of_irreducible rfl h_deg hd h_irr
+diff --git a/CompPoly/Fields/Extension/Defs.lean b/CompPoly/Fields/Extension/Defs.lean
+index 172e5ad..979fa22 100644
+--- a/CompPoly/Fields/Extension/Defs.lean
++++ b/CompPoly/Fields/Extension/Defs.lean
+@@ -64,7 +64,8 @@ variable (P : BinomialParams F)
+ /-- The defining polynomial `X^d - W`. Part of the specification only. -/
+ noncomputable def poly : F[X] := X ^ P.d - C P.W
+ 
+-@[simp] theorem natDegree_poly : P.poly.natDegree = P.d := natDegree_X_pow_sub_C
++@[simp] theorem natDegree_poly : P.poly.natDegree = P.d := by
++  simp only [poly, natDegree_X_pow_sub_C]
+ 
+ theorem monic_poly : P.poly.Monic := monic_X_pow_sub_C _ (by have := P.two_le; omega)
+ 
+diff --git a/CompPoly/Fields/KoalaBear/Basic.lean b/CompPoly/Fields/KoalaBear/Basic.lean
+index 995bc44..58c3f55 100644
+--- a/CompPoly/Fields/KoalaBear/Basic.lean
++++ b/CompPoly/Fields/KoalaBear/Basic.lean
+@@ -324,25 +324,24 @@ private lemma prime_dvd_fieldSize_sub_one_cases {p : Nat}
+ 
+ /-- The smooth field-root splitter generator has full multiplicative order. -/
+ lemma primitiveRoot_order : orderOf primitiveRoot = fieldSize - 1 := by
+-  refine orderOf_eq_of_pow_and_pow_div_prime (n := fieldSize - 1) ?_ ?_ ?_
+-  · unfold fieldSize
+-    omega
+-  · exact ZMod.pow_card_sub_one_eq_one (a := primitiveRoot) (by
++  refine orderOf_eq_of_pow_and_pow_div_prime (x := primitiveRoot) (n := fieldSize - 1)
++    (ZMod.pow_card_sub_one_eq_one (a := primitiveRoot) (by
+       unfold primitiveRoot
+-      decide)
+-  · intro p hp hdvd
+-    rcases prime_dvd_fieldSize_sub_one_cases hp hdvd with rfl | rfl
+-    · rw [fieldSize_sub_one_factorization, twoAdicity]
+-      have hdiv : (2 ^ 24 * 127) / 2 = 127 * 2 ^ 23 := by decide
+-      rw [hdiv, pow_mul, primitiveRoot_pow_127_eq_twoAdicGenerator]
+-      exact twoAdicGenerators_pow_twoPow_ne_one_of_lt
+-        (bits := (⟨twoAdicity, by omega⟩ : Fin (twoAdicity + 1))) (m := 23)
+-        (by simp [twoAdicity])
+-    · rw [fieldSize_sub_one_factorization]
+-      have hdiv : (2 ^ twoAdicity * 127) / 127 = 2 ^ twoAdicity :=
+-        by decide
+-      rw [hdiv]
+-      exact primitiveRoot_pow_twoAdicity_ne_one
++      decide)) ?_
++  intro p hp hdvd
++  rw [ne_eq]
++  rcases prime_dvd_fieldSize_sub_one_cases hp hdvd with rfl | rfl
++  · rw [fieldSize_sub_one_factorization, twoAdicity]
++    have hdiv : (2 ^ 24 * 127) / 2 = 127 * 2 ^ 23 := by decide
++    rw [hdiv, pow_mul, primitiveRoot_pow_127_eq_twoAdicGenerator]
++    exact twoAdicGenerators_pow_twoPow_ne_one_of_lt
++      (bits := (⟨twoAdicity, by omega⟩ : Fin (twoAdicity + 1))) (m := 23)
++      (by simp [twoAdicity])
++  · rw [fieldSize_sub_one_factorization]
++    have hdiv : (2 ^ twoAdicity * 127) / 127 = 2 ^ twoAdicity :=
++      by decide
++    rw [hdiv]
++    exact primitiveRoot_pow_twoAdicity_ne_one
+ 
+ /-- Smooth subgroup refinement schedule for `fieldSize - 1 = 2^24 * 127`. -/
+ def smoothRootSchedule : Array Nat :=
+diff --git a/CompPoly/Multilinear/Equiv.lean b/CompPoly/Multilinear/Equiv.lean
+index 5e67ef4..538eaa4 100644
+--- a/CompPoly/Multilinear/Equiv.lean
++++ b/CompPoly/Multilinear/Equiv.lean
+@@ -113,7 +113,7 @@ theorem toMvPolynomial_is_multilinear (p : CMlPolynomial R n) :
+       have h_getBit_lt_2: Nat.getBit k x.val < 2 := by exact Nat.getBit_lt_2
+       have h_ne_1_lt_getBit: ¬(1 < Nat.getBit k x.val) := by omega
+       exact h_ne_1_lt_getBit h_s_k_gt_1
+-    simp only [h_monomialOfNat_x_ne_s, ↓reduceIte]
++    simp only [Ne.symm h_monomialOfNat_x_ne_s, ↓reduceIte]
+   have h_sum_zero: ∑ x: Fin (2^n), ((MvPolynomial.monomial
+     (R:=R) (monomialOfNat x) (a:=p[x])).coeff s) = 0 := by
+     simp_rw [h_invalid]
+@@ -155,7 +155,7 @@ theorem coeff_of_toMvPolynomial_eq_coeff_of_CMlPolynomial (p : CMlPolynomial R n
+         have h_j_is_i_of_m := eq_monomialOfNat_iff_eq_bitRepr (m:=m)
+           (h_binary:=h_binary) (i:=j).mp h_eq_contra
+         exact h_ji_ne h_j_is_i_of_m
+-      simp only [h_mono_ne, ↓reduceIte]
++      simp only [Ne.symm h_mono_ne, ↓reduceIte]
+     -- Goal 3: Prove `i` is in the summation set.
+     · simp [Finset.mem_univ]
+   else -- this case is similar to the proof of `right_inv` in `equivMvPolynomialDeg1`
+@@ -231,7 +231,7 @@ def equivMvPolynomialDeg1 : CMlPolynomial R n ≃ MvPolynomial.restrictDegree (F
+         use k
+         simp only [Finsupp.onFinset_apply, ne_eq]
+         exact h_getBit_k_diff
+-      simp only [h_monominal_diff, ↓reduceIte]
++      simp only [Ne.symm h_monominal_diff, ↓reduceIte]
+     · intro h_jx_ne_in_univ
+       have h_jx_in_univ: (⟨j, x⟩: Fin (2^n)) ∈ Finset.univ := by
+         exact Finset.mem_univ (⟨j, x⟩: Fin (2^n))
+@@ -263,7 +263,7 @@ def equivMvPolynomialDeg1 : CMlPolynomial R n ≃ MvPolynomial.restrictDegree (F
+           have h_j_is_i_of_m := eq_monomialOfNat_iff_eq_bitRepr (m:=m)
+             (h_binary:=h_m_is_ML_mono) (i:=j).mp h_eq_contra
+           exact h_ji_ne h_j_is_i_of_m
+-        simp only [h_mono_ne, ↓reduceIte]
++        simp only [Ne.symm h_mono_ne, ↓reduceIte]
+       -- Goal 3: Prove `i` is in the summation set.
+       · simp [Finset.mem_univ]
+     · -- `m` is not a multilinear monomial => rhs = `coeff m v = 0`, since `v` is multilinear.
+@@ -293,7 +293,7 @@ def equivMvPolynomialDeg1 : CMlPolynomial R n ≃ MvPolynomial.restrictDegree (F
+         rw [h_eq_contra] at h_m_i_multi
+         have h_m_i_multi_j_le_1 := h_m_i_multi j
+         linarith
+-      simp only [h_mono_ne, ↓reduceIte]
++      simp only [Ne.symm h_mono_ne, ↓reduceIte]
+ 
+ /-- Linear equivalence between `CMlPolynomial` and `MvPolynomial.restrictDegree` -/
+ noncomputable def linearEquivMvPolynomialDeg1 :
+@@ -317,7 +317,7 @@ noncomputable def linearEquivMvPolynomialDeg1 :
+       intro r p
+       ext i
+       unfold equivMvPolynomialDeg1 toMvPolynomialDeg1
+-      simp only [RingHom.id_apply, SetLike.mk_smul_mk, coeff_smul, smul_eq_mul]
++      simp only [RingHom.id_apply, SetLike.mk_smul_mk, AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul]
+       simp only [coeff_of_toMvPolynomial_eq_coeff_of_CMlPolynomial]
+       if h_binary: (∀ j: Fin n, i j ≤ 1) then
+         simp only [h_binary, implies_true, ↓reduceDIte]
+diff --git a/CompPoly/Multivariate/MvPolyEquiv/Instances.lean b/CompPoly/Multivariate/MvPolyEquiv/Instances.lean
+index e34c0c2..f3c216d 100644
+--- a/CompPoly/Multivariate/MvPolyEquiv/Instances.lean
++++ b/CompPoly/Multivariate/MvPolyEquiv/Instances.lean
+@@ -424,7 +424,7 @@ lemma fromCMvPolynomial_C (r : R) :
+         (by rw [ofFinsupp_zero]; exact compare_self)
+         (v := r) (by simp) (by simp)]
+       simp
+-    · rw [ite_eq_right hm]
++    · rw [if_neg (Ne.symm hm)]
+       have hne : CMvMonomial.ofFinsupp m ≠ CMvMonomial.zero := by
+         intro h; apply hm; ext i
+         have hi := congr_fun (congr_arg Vector.get h) i
+diff --git a/CompPoly/Multivariate/Operations.lean b/CompPoly/Multivariate/Operations.lean
+index 37fbb01..4eaf5ea 100644
+--- a/CompPoly/Multivariate/Operations.lean
++++ b/CompPoly/Multivariate/Operations.lean
+@@ -312,7 +312,7 @@ lemma fromCMvPolynomial_monomial {k : ℕ} {R : Type*} [CommSemiring R] [BEq R]
+         (mem := by simp) (distinct := ?distinct)]
+       · simp
+       case distinct => simp
+-    · rw [ite_eq_right hm]
++    · rw [if_neg (Ne.symm hm)]
+       have hne : CMvMonomial.ofFinsupp μ ≠ mono :=
+         fun h => hm (h ▸ CMvMonomial.toFinsupp_ofFinsupp)
+       erw [ExtTreeMap.getElem?_ofList_of_contains_eq_false
+diff --git a/CompPoly/ToMathlib/MvPolynomial/Equiv.lean b/CompPoly/ToMathlib/MvPolynomial/Equiv.lean
+index e20b63d..6714d82 100644
+--- a/CompPoly/ToMathlib/MvPolynomial/Equiv.lean
++++ b/CompPoly/ToMathlib/MvPolynomial/Equiv.lean
+@@ -79,7 +79,7 @@ theorem finSuccEquivNth_X_below {i : Fin n} (h : i.castSucc < p) :
+ /-- The coefficient of `m` in the `i`-th coefficient of `finSuccEquivNth R p f` equals the
+     coefficient of `m.insertNth p i` in `f`. -/
+ theorem finSuccEquivNth_coeff_coeff (m : Fin n →₀ ℕ) (f : MvPolynomial (Fin (n + 1)) R) (i : ℕ) :
+-    (Polynomial.coeff (finSuccEquivNth R p f) i).coeff m = f.coeff (m.insertNth p i) := by
++    ((finSuccEquivNth R p f).coeff i).coeff m = f.coeff (m.insertNth p i) := by
+   induction f using MvPolynomial.induction_on' generalizing i m with
+   | monomial u a =>
+     simp only [finSuccEquivNth_apply, coe_eval₂Hom, eval₂_monomial, RingHom.coe_comp, comp_apply,
+@@ -91,7 +91,7 @@ theorem finSuccEquivNth_coeff_coeff (m : Fin n →₀ ℕ) (f : MvPolynomial (Fi
+     · simpa only [insertNth_apply_same, ite_eq_left rfl, ite_true,
+         insertNth_apply_succAbove, monomial_eq, C_1, one_mul, prod_pow] using
+         coeff_monomial m m (1 : R)
+-    · simp only [hjmi, ite_false]
++    · simp only [Ne.symm hjmi, ite_false]
+       obtain hij | rfl := ne_or_eq i (u p)
+       · simp only [hij, ite_false, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply]
+       simp only [ite_true]
+@@ -100,9 +100,9 @@ theorem finSuccEquivNth_coeff_coeff (m : Fin n →₀ ℕ) (f : MvPolynomial (Fi
+         rw [insertNth_self_removeNth] at hjmi
+         contradiction
+       simpa only [monomial_eq, C_1, one_mul, prod_pow, Finsupp.removeNth_apply,
+-        ite_eq_right hmj.symm] using coeff_monomial m (u.removeNth p) (1 : R)
++        ite_eq_right hmj] using coeff_monomial m (u.removeNth p) (1 : R)
+   | add p q hp hq =>
+-    simp only [map_add, Polynomial.coeff_add, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, hp, hq]
++    simp only [map_add, AddMonoidAlgebra.coeff_add, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, hp, hq]
+ 
+ /-- The evaluation of `f` at `Fin.insertNth p y s` equals the evaluation at `y` of the polynomial
+ obtained by partially evaluating `finSuccEquivNth R p f` at `s`.
+@@ -126,7 +126,7 @@ theorem eval_eq_eval_mv_eval_finSuccEquivNth (s : Fin n → R) (y : R)
+ /-- A monomial index `m` is in the support of the `i`-th coefficient of `finSuccEquivNth R p f` if
+ and only if `m.insertNth p i` is in the support of `f`. -/
+ theorem support_coeff_finSuccEquivNth {f : MvPolynomial (Fin (n + 1)) R} {i : ℕ} {m : Fin n →₀ ℕ} :
+-    m ∈ (Polynomial.coeff ((finSuccEquivNth R p) f) i).support ↔ m.insertNth p i ∈ f.support := by
++    m ∈ (((finSuccEquivNth R p f).coeff i)).support ↔ m.insertNth p i ∈ f.support := by
+   constructor <;> intro h
+   · simpa [← finSuccEquivNth_coeff_coeff] using h
+   · simpa [mem_support_iff, ← finSuccEquivNth_coeff_coeff m f i] using h
+@@ -168,7 +168,7 @@ theorem mem_support_finSuccEquivNth {f : MvPolynomial (Fin (n + 1)) R} {x} :
+   simpa using congr(x ∈ $(support_finSuccEquivNth f))
+ 
+ theorem image_support_finSuccEquivNth {f : MvPolynomial (Fin (n + 1)) R} {i : ℕ} :
+-    Finset.image (Finsupp.insertNth p i) (Polynomial.coeff ((finSuccEquivNth R p) f) i).support =
++    Finset.image (Finsupp.insertNth p i) (((finSuccEquivNth R p f).coeff i)).support =
+       f.support.filter fun m => m p = i := by
+   ext m
+   rw [Finset.mem_filter, Finset.mem_image, mem_support_iff]
+@@ -221,7 +221,7 @@ theorem natDegree_finSuccEquivNth (f : MvPolynomial (Fin (n + 1)) R) :
+ /-- The degree of `j` in the `i`th coefficient of `finSuccEquivNth R p f` is at most the degree of
+ `j.succ` in `f`. -/
+ theorem degreeOf_coeff_finSuccEquivNth (f : MvPolynomial (Fin (n + 1)) R) (j : Fin n) (i : ℕ) :
+-    degreeOf j (Polynomial.coeff (finSuccEquivNth R p f) i) ≤ degreeOf (p.succAbove j) f := by
++    degreeOf j ((finSuccEquivNth R p f).coeff i) ≤ degreeOf (p.succAbove j) f := by
+   rw [degreeOf_eq_sup, degreeOf_eq_sup, Finset.sup_le_iff]
+   intro m hm
+   rw [← Finsupp.insertNth_apply_succAbove p i m j]
+diff --git a/CompPoly/Univariate/Basic.lean b/CompPoly/Univariate/Basic.lean
+index f279e43..0720f46 100644
+--- a/CompPoly/Univariate/Basic.lean
++++ b/CompPoly/Univariate/Basic.lean
+@@ -693,8 +693,7 @@ theorem induction_on [Semiring R] [BEq R] [LawfulBEq R] [Nontrivial R]
+     (hX : ∀ p, P p → P (X * p)) : P p := by
+   -- Strong induction on the size of the underlying coefficient array
+   refine
+-    (Nat.strong_induction_on
+-        (p := fun n : ℕ => ∀ p : CPolynomial R, p.val.size = n → P p)
++    (Nat.strong_induction_on (motive := fun n : ℕ => ∀ p : CPolynomial R, p.val.size = n → P p)
+         (p.val.size) ?_) p rfl
+   intro n ih p hn
+   cases n with
+@@ -1396,7 +1395,7 @@ protected lemma smul_add [Semiring R] [BEq R] [LawfulBEq R]
+   rw [Trim.coeff_eq_coeff, smul_equiv, add_coeff_trimmed,
+       add_coeff_trimmed, Trim.coeff_eq_coeff, Trim.coeff_eq_coeff,
+       smul_equiv, smul_equiv]
+-  exact Distrib.left_distrib r (p.val.coeff i) (q.val.coeff i)
++  exact left_distrib r (p.val.coeff i) (q.val.coeff i)
+ 
+ /-- Scalar multiplication distributes across scalar addition. -/
+ protected lemma add_smul [Semiring R] [BEq R] [LawfulBEq R]
+diff --git a/CompPoly/Univariate/Lagrange.lean b/CompPoly/Univariate/Lagrange.lean
+index 4e74baa..235ce22 100644
+--- a/CompPoly/Univariate/Lagrange.lean
++++ b/CompPoly/Univariate/Lagrange.lean
+@@ -206,7 +206,7 @@ def interpolate {ι : Type*} [DecidableEq ι] (s : Finset ι) (x : ι → R) :
+       erw [
+         coeff_add,
+         coeff_C_mul, coeff_C_mul, coeff_C_mul,
+-        @NonUnitalNonAssocRing.right_distrib
++        @right_distrib
+       ]
+     map_smul' := by
+       intros m r
+diff --git a/CompPoly/Univariate/ToPoly/Equiv.lean b/CompPoly/Univariate/ToPoly/Equiv.lean
+index 4266027..a8fe483 100644
+--- a/CompPoly/Univariate/ToPoly/Equiv.lean
++++ b/CompPoly/Univariate/ToPoly/Equiv.lean
+@@ -50,14 +50,14 @@ lemma toPoly_add [LawfulBEq R] (p q : CPolynomial R) :
+ lemma Raw.toPoly_sub {R : Type*} [Ring R] [BEq R] [LawfulBEq R]
+     (p q : CPolynomial.Raw R) :
+     (p - q).toPoly = p.toPoly - q.toPoly := by
+-  change (p + -q).toPoly = p.toPoly + -q.toPoly
+-  rw [Raw.toPoly_add, Raw.toPoly_neg]
++  have h : p - q = p + -q := rfl
++  rw [h, Raw.toPoly_add, Raw.toPoly_neg, sub_eq_add_neg]
+ 
+ @[simp, grind =, norm_cast]
+ lemma toPoly_sub {R : Type*} [Ring R] [BEq R] [LawfulBEq R] (p q : CPolynomial R) :
+     (p - q).toPoly = p.toPoly - q.toPoly := by
+-  change (p + -q).toPoly = p.toPoly + -q.toPoly
+-  rw [toPoly_add, toPoly_neg]
++  have h : p - q = p + -q := rfl
++  rw [h, toPoly_add, toPoly_neg, sub_eq_add_neg]
+ 
+ @[grind =]
+ lemma Raw.toPoly_mul_coeff [LawfulBEq R] (p q : CPolynomial.Raw R) (i : ℕ) :
+diff --git a/CompPoly/Univariate/ToPoly/Impl.lean b/CompPoly/Univariate/ToPoly/Impl.lean
+index 88c48a9..f6a8d8c 100644
+--- a/CompPoly/Univariate/ToPoly/Impl.lean
++++ b/CompPoly/Univariate/ToPoly/Impl.lean
+@@ -35,8 +35,10 @@ variable {R : Type*} [Semiring R]
+ theorem monomial_toPoly [BEq R] [LawfulBEq R] [DecidableEq R] (n : ℕ) (c : R) :
+     (monomial n c).toPoly = Polynomial.monomial n c := by
+   ext i
+-  simp only [CPolynomial.toPoly, monomial]
+-  rw [Polynomial.coeff_monomial, coeff_toPoly, CPolynomial.Raw.coeff_monomial]
++  simp only [monomial, CPolynomial.toPoly, Polynomial.coeff_monomial,
++    Finsupp.single_apply]
++  rw [CPolynomial.Raw.coeff_toPoly, CPolynomial.Raw.coeff_monomial]
++  rw [if_congr eq_comm rfl rfl]
+ 
+ /-- CPolynomial.C is correct wrt the Mathlib spec. -/
+ @[simp, grind =]
